@@ -1,0 +1,80 @@
+{
+ "processed_dir": "02_Datasets\\processed\\pingpong_m1_remote_holdout",
+ "config_post_event_s": 30.0,
+ "config_sequence_length": 256,
+ "checks": {
+  "mappings": {
+   "pass": true,
+   "accepted_captures": 20,
+   "accepted_device_identities": [
+    "amazon-plug",
+    "blossom-sprinkler",
+    "dlink-plug",
+    "dlink-siren",
+    "rachio-sprinkler",
+    "ring-alarm",
+    "sengled-bulb",
+    "tplink-bulb",
+    "tplink-plug",
+    "wemo-insight-plug",
+    "wemo-plug"
+   ],
+   "by_method": {
+    "verified_other_capture": 4,
+    "verified_same_capture": 16
+   },
+   "accepted_without_verified_method": []
+  },
+  "unverified": {
+   "pass": true,
+   "captures": [],
+   "windows": 0,
+   "devices": []
+  },
+  "responses": {
+   "pass": false,
+   "events": 2000,
+   "events_with_a_response": 1999,
+   "responses_outside_window": 1,
+   "examples": [
+    {
+     "capture_id": "local-phone/standalone/blossom-sprinkler/blossom-sprinkler-mode/blossom-sprinkler-mode.wlan1.local",
+     "event_index": 87,
+     "first_packet_delay_s": 31.627129077911377
+    }
+   ],
+   "would_be_outside_15s_window": 48,
+   "first_packet_delay_s_max": 31.627129077911377
+  },
+  "sequence": {
+   "pass": true,
+   "shape": [
+    3980,
+    256,
+    3
+   ],
+   "max_valid_packets": 158,
+   "windows_truncated": 0
+  },
+  "splits": {
+   "pass": true,
+   "violations": [],
+   "windows_per_split": {
+    "train": 2786,
+    "val": 0,
+    "test": 1194,
+    "excluded": 0
+   }
+  },
+  "scalers": {
+   "pass": true,
+   "train_rows": 2786
+  },
+  "raw_hashes": {
+   "pass": true,
+   "compared": 28,
+   "mismatched": []
+  }
+ },
+ "all_pass": false
+}

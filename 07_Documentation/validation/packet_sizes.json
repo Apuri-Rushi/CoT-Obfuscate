@@ -1,0 +1,321 @@
+{
+ "scope": "device frames before the first test-split event window",
+ "captures": {
+  "local-phone/standalone/amazon-plug/amazon-plug.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 8758,
+   "frame_len_p50_p99_max": [
+    63.0,
+    1514.0,
+    1514
+   ],
+   "oversize_frames": 0,
+   "oversize_fraction": 0.0,
+   "oversize_bytes_fraction": 0.0,
+   "oversize_outbound": 0,
+   "oversize_inbound": 0,
+   "oversize_tcp": 0,
+   "oversize_iplen_consistent": 0,
+   "oversize_tcp_with_flow_mss": 0,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/blossom-sprinkler/blossom-sprinkler-mode/blossom-sprinkler-mode.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 4934,
+   "frame_len_p50_p99_max": [
+    54.0,
+    449.0,
+    715
+   ],
+   "oversize_frames": 0,
+   "oversize_fraction": 0.0,
+   "oversize_bytes_fraction": 0.0,
+   "oversize_outbound": 0,
+   "oversize_inbound": 0,
+   "oversize_tcp": 0,
+   "oversize_iplen_consistent": 0,
+   "oversize_tcp_with_flow_mss": 0,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/blossom-sprinkler/blossom-sprinkler-quickrun/blossom-sprinkler-quickrun.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 3016,
+   "frame_len_p50_p99_max": [
+    56.0,
+    505.0,
+    938
+   ],
+   "oversize_frames": 0,
+   "oversize_fraction": 0.0,
+   "oversize_bytes_fraction": 0.0,
+   "oversize_outbound": 0,
+   "oversize_inbound": 0,
+   "oversize_tcp": 0,
+   "oversize_iplen_consistent": 0,
+   "oversize_tcp_with_flow_mss": 0,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/dlink-plug/dlink-plug.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 12960,
+   "frame_len_p50_p99_max": [
+    54.0,
+    1227.0,
+    1514
+   ],
+   "oversize_frames": 0,
+   "oversize_fraction": 0.0,
+   "oversize_bytes_fraction": 0.0,
+   "oversize_outbound": 0,
+   "oversize_inbound": 0,
+   "oversize_tcp": 0,
+   "oversize_iplen_consistent": 0,
+   "oversize_tcp_with_flow_mss": 0,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/dlink-siren/dlink-siren.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 11100,
+   "frame_len_p50_p99_max": [
+    56.0,
+    1130.0,
+    1514
+   ],
+   "oversize_frames": 0,
+   "oversize_fraction": 0.0,
+   "oversize_bytes_fraction": 0.0,
+   "oversize_outbound": 0,
+   "oversize_inbound": 0,
+   "oversize_tcp": 0,
+   "oversize_iplen_consistent": 0,
+   "oversize_tcp_with_flow_mss": 0,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/ecobee-thermostat/ecobee-thermostat-fan/ecobee-thermostat-fan.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 4187,
+   "frame_len_p50_p99_max": [
+    66.0,
+    1514.0,
+    1514
+   ],
+   "oversize_frames": 0,
+   "oversize_fraction": 0.0,
+   "oversize_bytes_fraction": 0.0,
+   "oversize_outbound": 0,
+   "oversize_inbound": 0,
+   "oversize_tcp": 0,
+   "oversize_iplen_consistent": 0,
+   "oversize_tcp_with_flow_mss": 0,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/ecobee-thermostat/ecobee-thermostat-hvac/ecobee-thermostat-hvac.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 4052,
+   "frame_len_p50_p99_max": [
+    66.0,
+    1514.0,
+    1514
+   ],
+   "oversize_frames": 0,
+   "oversize_fraction": 0.0,
+   "oversize_bytes_fraction": 0.0,
+   "oversize_outbound": 0,
+   "oversize_inbound": 0,
+   "oversize_tcp": 0,
+   "oversize_iplen_consistent": 0,
+   "oversize_tcp_with_flow_mss": 0,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/nest-thermostat/nest-thermostat.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 10737,
+   "frame_len_p50_p99_max": [
+    78.0,
+    1514.0,
+    2802
+   ],
+   "oversize_frames": 1,
+   "oversize_fraction": 0.0001,
+   "oversize_bytes_fraction": 0.0007,
+   "oversize_outbound": 1,
+   "oversize_inbound": 0,
+   "oversize_tcp": 1,
+   "oversize_iplen_consistent": 1,
+   "oversize_tcp_with_flow_mss": 1,
+   "oversize_payload_multiple_of_mss": 1
+  },
+  "local-phone/standalone/rachio-sprinkler/rachio-sprinkler-mode/rachio-sprinkler-mode.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 1105,
+   "frame_len_p50_p99_max": [
+    54.0,
+    395.0,
+    542
+   ],
+   "oversize_frames": 0,
+   "oversize_fraction": 0.0,
+   "oversize_bytes_fraction": 0.0,
+   "oversize_outbound": 0,
+   "oversize_inbound": 0,
+   "oversize_tcp": 0,
+   "oversize_iplen_consistent": 0,
+   "oversize_tcp_with_flow_mss": 0,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/rachio-sprinkler/rachio-sprinkler-quickrun/rachio-sprinkler-quickrun.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 1541,
+   "frame_len_p50_p99_max": [
+    54.0,
+    837.0,
+    1231
+   ],
+   "oversize_frames": 0,
+   "oversize_fraction": 0.0,
+   "oversize_bytes_fraction": 0.0,
+   "oversize_outbound": 0,
+   "oversize_inbound": 0,
+   "oversize_tcp": 0,
+   "oversize_iplen_consistent": 0,
+   "oversize_tcp_with_flow_mss": 0,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/ring-alarm/ring-alarm.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 15712,
+   "frame_len_p50_p99_max": [
+    99.0,
+    1514.0,
+    2022
+   ],
+   "oversize_frames": 3,
+   "oversize_fraction": 0.0002,
+   "oversize_bytes_fraction": 0.0023,
+   "oversize_outbound": 3,
+   "oversize_inbound": 0,
+   "oversize_tcp": 3,
+   "oversize_iplen_consistent": 3,
+   "oversize_tcp_with_flow_mss": 3,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/sengled-bulb/sengled-bulb-intensity/sengled-bulb-intensity.eth1.local": {
+   "interface": "eth1",
+   "device_frames": 2437,
+   "frame_len_p50_p99_max": [
+    60.0,
+    466.0,
+    466
+   ],
+   "oversize_frames": 0,
+   "oversize_fraction": 0.0,
+   "oversize_bytes_fraction": 0.0,
+   "oversize_outbound": 0,
+   "oversize_inbound": 0,
+   "oversize_tcp": 0,
+   "oversize_iplen_consistent": 0,
+   "oversize_tcp_with_flow_mss": 0,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/sengled-bulb/sengled-bulb-onoff/sengled-bulb-onoff.eth1.local": {
+   "interface": "eth1",
+   "device_frames": 2461,
+   "frame_len_p50_p99_max": [
+    60.0,
+    466.0,
+    466
+   ],
+   "oversize_frames": 0,
+   "oversize_fraction": 0.0,
+   "oversize_bytes_fraction": 0.0,
+   "oversize_outbound": 0,
+   "oversize_inbound": 0,
+   "oversize_tcp": 0,
+   "oversize_iplen_consistent": 0,
+   "oversize_tcp_with_flow_mss": 0,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/tplink-bulb/tplink-bulb-onoff/tplink-bulb-onoff.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 19752,
+   "frame_len_p50_p99_max": [
+    114.0,
+    1306.0,
+    1306
+   ],
+   "oversize_frames": 0,
+   "oversize_fraction": 0.0,
+   "oversize_bytes_fraction": 0.0,
+   "oversize_outbound": 0,
+   "oversize_inbound": 0,
+   "oversize_tcp": 0,
+   "oversize_iplen_consistent": 0,
+   "oversize_tcp_with_flow_mss": 0,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/tplink-plug/tplink-plug.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 20504,
+   "frame_len_p50_p99_max": [
+    115.0,
+    1514.0,
+    1514
+   ],
+   "oversize_frames": 0,
+   "oversize_fraction": 0.0,
+   "oversize_bytes_fraction": 0.0,
+   "oversize_outbound": 0,
+   "oversize_inbound": 0,
+   "oversize_tcp": 0,
+   "oversize_iplen_consistent": 0,
+   "oversize_tcp_with_flow_mss": 0,
+   "oversize_payload_multiple_of_mss": 0
+  },
+  "local-phone/standalone/wemo-insight-plug/wemo-insight-plug.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 12008,
+   "frame_len_p50_p99_max": [
+    66.0,
+    1514.0,
+    5894
+   ],
+   "oversize_frames": 14,
+   "oversize_fraction": 0.0012,
+   "oversize_bytes_fraction": 0.0086,
+   "oversize_outbound": 14,
+   "oversize_inbound": 0,
+   "oversize_tcp": 14,
+   "oversize_iplen_consistent": 14,
+   "oversize_tcp_with_flow_mss": 14,
+   "oversize_payload_multiple_of_mss": 14
+  },
+  "local-phone/standalone/wemo-plug/wemo-plug.wlan1.local": {
+   "interface": "wlan1",
+   "device_frames": 11222,
+   "frame_len_p50_p99_max": [
+    54.0,
+    1514.0,
+    5894
+   ],
+   "oversize_frames": 11,
+   "oversize_fraction": 0.001,
+   "oversize_bytes_fraction": 0.007,
+   "oversize_outbound": 11,
+   "oversize_inbound": 0,
+   "oversize_tcp": 11,
+   "oversize_iplen_consistent": 11,
+   "oversize_tcp_with_flow_mss": 11,
+   "oversize_payload_multiple_of_mss": 9
+  }
+ },
+ "totals": {
+  "device_frames": 146486,
+  "oversize_frames": 29,
+  "oversize_tcp": 29,
+  "oversize_iplen_consistent": 29,
+  "oversize_tcp_with_flow_mss": 29,
+  "oversize_payload_multiple_of_mss": 24,
+  "oversize_outbound": 29,
+  "oversize_inbound": 0
+ }
+}

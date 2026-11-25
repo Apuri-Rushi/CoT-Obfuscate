@@ -1,0 +1,1108 @@
+{
+ "splits_used": [
+  "train",
+  "val"
+ ],
+ "post_event_s": [
+  5,
+  10,
+  15,
+  30
+ ],
+ "sequence_limits": [
+  100,
+  200,
+  500
+ ],
+ "pre_event_s": 1.0,
+ "by_window": {
+  "5": {
+   "per_class": {
+    "amazon-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.7821,
+     "median_pkts_event": 85.0,
+     "p95_pkts_event": 89.14999999999999,
+     "max_pkts_event": 91,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "blossom-sprinkler|mode": {
+     "event_windows": 78,
+     "usable_event_windows": 43,
+     "empty_event_rate": 0.4487,
+     "empty_background_rate": 0.9872,
+     "median_pkts_event": 17.5,
+     "p95_pkts_event": 45.29999999999998,
+     "max_pkts_event": 53,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "blossom-sprinkler|quickrun": {
+     "event_windows": 78,
+     "usable_event_windows": 76,
+     "empty_event_rate": 0.0256,
+     "empty_background_rate": 0.9615,
+     "median_pkts_event": 22.0,
+     "p95_pkts_event": 25.0,
+     "max_pkts_event": 34,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "dlink-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 39.0,
+     "p95_pkts_event": 45.0,
+     "max_pkts_event": 47,
+     "median_pkts_background": 4.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "dlink-siren|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 38.0,
+     "p95_pkts_event": 47.0,
+     "max_pkts_event": 47,
+     "median_pkts_background": 4.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "ecobee-thermostat|fan": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.8205,
+     "median_pkts_event": 35.0,
+     "p95_pkts_event": 38.29999999999998,
+     "max_pkts_event": 41,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "ecobee-thermostat|hvac": {
+     "event_windows": 78,
+     "usable_event_windows": 75,
+     "empty_event_rate": 0.0385,
+     "empty_background_rate": 0.9615,
+     "median_pkts_event": 35.0,
+     "p95_pkts_event": 38.0,
+     "max_pkts_event": 41,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "nest-thermostat|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 77,
+     "empty_event_rate": 0.0128,
+     "empty_background_rate": 0.9231,
+     "median_pkts_event": 30.0,
+     "p95_pkts_event": 91.19999999999993,
+     "max_pkts_event": 114,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0385,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "rachio-sprinkler|mode": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.9872,
+     "median_pkts_event": 5.0,
+     "p95_pkts_event": 6.0,
+     "max_pkts_event": 9,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "rachio-sprinkler|quickrun": {
+     "event_windows": 78,
+     "usable_event_windows": 54,
+     "empty_event_rate": 0.3077,
+     "empty_background_rate": 0.0385,
+     "median_pkts_event": 1.5,
+     "p95_pkts_event": 9.0,
+     "max_pkts_event": 11,
+     "median_pkts_background": 2.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "ring-alarm|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 77,
+     "empty_event_rate": 0.0128,
+     "empty_background_rate": 0.8077,
+     "median_pkts_event": 31.0,
+     "p95_pkts_event": 40.0,
+     "max_pkts_event": 41,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "sengled-bulb|intensity": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.7308,
+     "median_pkts_event": 4.0,
+     "p95_pkts_event": 8.0,
+     "max_pkts_event": 9,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "sengled-bulb|onoff": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.8077,
+     "median_pkts_event": 4.0,
+     "p95_pkts_event": 8.0,
+     "max_pkts_event": 10,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "tplink-bulb|onoff": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 36.0,
+     "p95_pkts_event": 62.0,
+     "max_pkts_event": 64,
+     "median_pkts_background": 8.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "tplink-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 55.0,
+     "p95_pkts_event": 75.0,
+     "max_pkts_event": 79,
+     "median_pkts_background": 8.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "wemo-insight-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0128,
+     "median_pkts_event": 26.0,
+     "p95_pkts_event": 128.14999999999998,
+     "max_pkts_event": 133,
+     "median_pkts_background": 2.0,
+     "truncated_event_rate": {
+      "100": 0.2436,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "wemo-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0256,
+     "median_pkts_event": 43.5,
+     "p95_pkts_event": 128.0,
+     "max_pkts_event": 130,
+     "median_pkts_background": 2.0,
+     "truncated_event_rate": {
+      "100": 0.3974,
+      "200": 0.0,
+      "500": 0.0
+     }
+    }
+   },
+   "overall": {
+    "event_windows": 1326,
+    "empty_event_rate": 0.0498,
+    "empty_background_rate": 0.5204,
+    "truncated_event_rate": {
+     "100": 0.04,
+     "200": 0.0,
+     "500": 0.0
+    },
+    "usable_per_class_min": 43,
+    "usable_per_class_max": 78,
+    "class_balance_min_over_max": 0.5513
+   }
+  },
+  "10": {
+   "per_class": {
+    "amazon-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.6282,
+     "median_pkts_event": 86.0,
+     "p95_pkts_event": 91.0,
+     "max_pkts_event": 94,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "blossom-sprinkler|mode": {
+     "event_windows": 78,
+     "usable_event_windows": 43,
+     "empty_event_rate": 0.4487,
+     "empty_background_rate": 0.9615,
+     "median_pkts_event": 44.0,
+     "p95_pkts_event": 55.14999999999999,
+     "max_pkts_event": 57,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "blossom-sprinkler|quickrun": {
+     "event_windows": 78,
+     "usable_event_windows": 76,
+     "empty_event_rate": 0.0256,
+     "empty_background_rate": 0.9359,
+     "median_pkts_event": 30.0,
+     "p95_pkts_event": 35.14999999999999,
+     "max_pkts_event": 44,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "dlink-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 43.0,
+     "p95_pkts_event": 49.29999999999998,
+     "max_pkts_event": 57,
+     "median_pkts_background": 8.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "dlink-siren|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 42.0,
+     "p95_pkts_event": 51.0,
+     "max_pkts_event": 52,
+     "median_pkts_background": 8.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "ecobee-thermostat|fan": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.7564,
+     "median_pkts_event": 35.0,
+     "p95_pkts_event": 41.0,
+     "max_pkts_event": 46,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "ecobee-thermostat|hvac": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.8077,
+     "median_pkts_event": 35.0,
+     "p95_pkts_event": 39.29999999999998,
+     "max_pkts_event": 41,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "nest-thermostat|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.859,
+     "median_pkts_event": 56.0,
+     "p95_pkts_event": 134.09999999999988,
+     "max_pkts_event": 192,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.1667,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "rachio-sprinkler|mode": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.9744,
+     "median_pkts_event": 5.0,
+     "p95_pkts_event": 6.0,
+     "max_pkts_event": 9,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "rachio-sprinkler|quickrun": {
+     "event_windows": 78,
+     "usable_event_windows": 77,
+     "empty_event_rate": 0.0128,
+     "empty_background_rate": 0.0256,
+     "median_pkts_event": 9.0,
+     "p95_pkts_event": 13.0,
+     "max_pkts_event": 15,
+     "median_pkts_background": 2.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "ring-alarm|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.3077,
+     "median_pkts_event": 47.0,
+     "p95_pkts_event": 61.29999999999998,
+     "max_pkts_event": 64,
+     "median_pkts_background": 6.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "sengled-bulb|intensity": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.5513,
+     "median_pkts_event": 8.0,
+     "p95_pkts_event": 12.0,
+     "max_pkts_event": 13,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "sengled-bulb|onoff": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.6026,
+     "median_pkts_event": 8.0,
+     "p95_pkts_event": 12.0,
+     "max_pkts_event": 14,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "tplink-bulb|onoff": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 42.0,
+     "p95_pkts_event": 70.0,
+     "max_pkts_event": 74,
+     "median_pkts_background": 14.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "tplink-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 61.0,
+     "p95_pkts_event": 81.0,
+     "max_pkts_event": 85,
+     "median_pkts_background": 13.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "wemo-insight-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 128.0,
+     "p95_pkts_event": 132.14999999999998,
+     "max_pkts_event": 139,
+     "median_pkts_background": 4.0,
+     "truncated_event_rate": {
+      "100": 1.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "wemo-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 126.0,
+     "p95_pkts_event": 130.0,
+     "max_pkts_event": 132,
+     "median_pkts_background": 4.0,
+     "truncated_event_rate": {
+      "100": 0.9872,
+      "200": 0.0,
+      "500": 0.0
+     }
+    }
+   },
+   "overall": {
+    "event_windows": 1326,
+    "empty_event_rate": 0.0287,
+    "empty_background_rate": 0.4359,
+    "truncated_event_rate": {
+     "100": 0.1267,
+     "200": 0.0,
+     "500": 0.0
+    },
+    "usable_per_class_min": 43,
+    "usable_per_class_max": 78,
+    "class_balance_min_over_max": 0.5513
+   }
+  },
+  "15": {
+   "per_class": {
+    "amazon-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.4744,
+     "median_pkts_event": 87.0,
+     "p95_pkts_event": 92.0,
+     "max_pkts_event": 111,
+     "median_pkts_background": 3.0,
+     "truncated_event_rate": {
+      "100": 0.0128,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "blossom-sprinkler|mode": {
+     "event_windows": 78,
+     "usable_event_windows": 43,
+     "empty_event_rate": 0.4487,
+     "empty_background_rate": 0.9231,
+     "median_pkts_event": 44.0,
+     "p95_pkts_event": 56.0,
+     "max_pkts_event": 64,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "blossom-sprinkler|quickrun": {
+     "event_windows": 78,
+     "usable_event_windows": 77,
+     "empty_event_rate": 0.0128,
+     "empty_background_rate": 0.9359,
+     "median_pkts_event": 30.0,
+     "p95_pkts_event": 41.449999999999974,
+     "max_pkts_event": 55,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "dlink-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 47.0,
+     "p95_pkts_event": 55.14999999999999,
+     "max_pkts_event": 61,
+     "median_pkts_background": 12.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "dlink-siren|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 46.0,
+     "p95_pkts_event": 55.0,
+     "max_pkts_event": 56,
+     "median_pkts_background": 12.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "ecobee-thermostat|fan": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.6026,
+     "median_pkts_event": 35.0,
+     "p95_pkts_event": 41.0,
+     "max_pkts_event": 46,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "ecobee-thermostat|hvac": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.7436,
+     "median_pkts_event": 35.0,
+     "p95_pkts_event": 41.0,
+     "max_pkts_event": 47,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "nest-thermostat|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.7821,
+     "median_pkts_event": 72.5,
+     "p95_pkts_event": 143.45,
+     "max_pkts_event": 194,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.2051,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "rachio-sprinkler|mode": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.9744,
+     "median_pkts_event": 5.0,
+     "p95_pkts_event": 6.1499999999999915,
+     "max_pkts_event": 9,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "rachio-sprinkler|quickrun": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0256,
+     "median_pkts_event": 9.0,
+     "p95_pkts_event": 13.0,
+     "max_pkts_event": 15,
+     "median_pkts_background": 2.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "ring-alarm|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.2051,
+     "median_pkts_event": 70.0,
+     "p95_pkts_event": 89.14999999999999,
+     "max_pkts_event": 90,
+     "median_pkts_background": 7.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "sengled-bulb|intensity": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.359,
+     "median_pkts_event": 10.0,
+     "p95_pkts_event": 13.0,
+     "max_pkts_event": 14,
+     "median_pkts_background": 3.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "sengled-bulb|onoff": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.4615,
+     "median_pkts_event": 11.0,
+     "p95_pkts_event": 14.0,
+     "max_pkts_event": 16,
+     "median_pkts_background": 3.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "tplink-bulb|onoff": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 46.0,
+     "p95_pkts_event": 75.0,
+     "max_pkts_event": 78,
+     "median_pkts_background": 18.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "tplink-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 66.0,
+     "p95_pkts_event": 87.14999999999999,
+     "max_pkts_event": 89,
+     "median_pkts_background": 18.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "wemo-insight-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 128.0,
+     "p95_pkts_event": 133.0,
+     "max_pkts_event": 139,
+     "median_pkts_background": 4.0,
+     "truncated_event_rate": {
+      "100": 1.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "wemo-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 126.0,
+     "p95_pkts_event": 131.0,
+     "max_pkts_event": 132,
+     "median_pkts_background": 4.0,
+     "truncated_event_rate": {
+      "100": 1.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    }
+   },
+   "overall": {
+    "event_windows": 1326,
+    "empty_event_rate": 0.0271,
+    "empty_background_rate": 0.3816,
+    "truncated_event_rate": {
+     "100": 0.1305,
+     "200": 0.0,
+     "500": 0.0
+    },
+    "usable_per_class_min": 43,
+    "usable_per_class_max": 78,
+    "class_balance_min_over_max": 0.5513
+   }
+  },
+  "30": {
+   "per_class": {
+    "amazon-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 88.5,
+     "p95_pkts_event": 93.0,
+     "max_pkts_event": 154,
+     "median_pkts_background": 3.0,
+     "truncated_event_rate": {
+      "100": 0.0128,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "blossom-sprinkler|mode": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.8846,
+     "median_pkts_event": 53.0,
+     "p95_pkts_event": 64.0,
+     "max_pkts_event": 67,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "blossom-sprinkler|quickrun": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.8718,
+     "median_pkts_event": 33.0,
+     "p95_pkts_event": 44.0,
+     "max_pkts_event": 55,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "dlink-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 59.0,
+     "p95_pkts_event": 69.0,
+     "max_pkts_event": 89,
+     "median_pkts_background": 24.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "dlink-siren|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 58.0,
+     "p95_pkts_event": 67.0,
+     "max_pkts_event": 68,
+     "median_pkts_background": 24.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "ecobee-thermostat|fan": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.3974,
+     "median_pkts_event": 38.0,
+     "p95_pkts_event": 44.14999999999999,
+     "max_pkts_event": 47,
+     "median_pkts_background": 3.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "ecobee-thermostat|hvac": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.5,
+     "median_pkts_event": 38.0,
+     "p95_pkts_event": 41.449999999999974,
+     "max_pkts_event": 47,
+     "median_pkts_background": 1.5,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "nest-thermostat|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.6667,
+     "median_pkts_event": 78.0,
+     "p95_pkts_event": 163.0,
+     "max_pkts_event": 194,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.2692,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "rachio-sprinkler|mode": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.9487,
+     "median_pkts_event": 5.0,
+     "p95_pkts_event": 6.1499999999999915,
+     "max_pkts_event": 9,
+     "median_pkts_background": 0.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "rachio-sprinkler|quickrun": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0256,
+     "median_pkts_event": 9.0,
+     "p95_pkts_event": 13.0,
+     "max_pkts_event": 15,
+     "median_pkts_background": 2.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "ring-alarm|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 131.5,
+     "p95_pkts_event": 150.0,
+     "max_pkts_event": 153,
+     "median_pkts_background": 12.5,
+     "truncated_event_rate": {
+      "100": 0.5128,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "sengled-bulb|intensity": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 11.0,
+     "p95_pkts_event": 13.0,
+     "max_pkts_event": 16,
+     "median_pkts_background": 4.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "sengled-bulb|onoff": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 12.0,
+     "p95_pkts_event": 16.0,
+     "max_pkts_event": 17,
+     "median_pkts_background": 3.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "tplink-bulb|onoff": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 86.0,
+     "p95_pkts_event": 94.0,
+     "max_pkts_event": 97,
+     "median_pkts_background": 62.0,
+     "truncated_event_rate": {
+      "100": 0.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "tplink-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 94.0,
+     "p95_pkts_event": 106.0,
+     "max_pkts_event": 107,
+     "median_pkts_background": 38.0,
+     "truncated_event_rate": {
+      "100": 0.359,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "wemo-insight-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 129.0,
+     "p95_pkts_event": 134.14999999999998,
+     "max_pkts_event": 139,
+     "median_pkts_background": 4.0,
+     "truncated_event_rate": {
+      "100": 1.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    },
+    "wemo-plug|unspecified": {
+     "event_windows": 78,
+     "usable_event_windows": 78,
+     "empty_event_rate": 0.0,
+     "empty_background_rate": 0.0,
+     "median_pkts_event": 126.5,
+     "p95_pkts_event": 131.0,
+     "max_pkts_event": 132,
+     "median_pkts_background": 4.0,
+     "truncated_event_rate": {
+      "100": 1.0,
+      "200": 0.0,
+      "500": 0.0
+     }
+    }
+   },
+   "overall": {
+    "event_windows": 1326,
+    "empty_event_rate": 0.0,
+    "empty_background_rate": 0.2526,
+    "truncated_event_rate": {
+     "100": 0.1855,
+     "200": 0.0,
+     "500": 0.0
+    },
+    "usable_per_class_min": 78,
+    "usable_per_class_max": 78,
+    "class_balance_min_over_max": 1.0
+   }
+  }
+ }
+}

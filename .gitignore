@@ -8,6 +8,7 @@ venv/
 # Datasets
 02_Datasets/raw/*
 02_Datasets/processed/*
+02_Datasets/transformed/*
 
 # Model weights
 03_Models/TinyLlama/*
@@ -32,3 +33,12 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# Private research artifacts (PingPong AUA; publication_privacy_audit.md, 2026-11-18)
+07_Documentation/validation/private/
+05_Experiments/configs/private/
+*.bindings_cache.json
+*.joblib
+
+# Literature PDFs: pending copyright review before any public release
+01_Literature/Research_Papers/
