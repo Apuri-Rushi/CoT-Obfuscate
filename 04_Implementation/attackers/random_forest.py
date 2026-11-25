@@ -24,13 +24,16 @@ import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 
 from traffic.feature_extractor import SUMMARY_FEATURE_NAMES
+from traffic.rewindow import GROUND_TRUTH_KEYS
 
-# Arrays in the processed dataset that must never become model inputs.
+# Arrays in the processed dataset that must never become model inputs. The ``gt_*`` arrays of
+# transformed datasets (dummy flags, original sizes, added delays, ...) are ground truth only
+# (decision D26): an attacker never learns which packets were injected or modified.
 METADATA_KEYS = frozenset({
     "device", "event_type", "scenario", "setting", "interface", "capture_id", "kind",
     "device_mac", "mac_verified", "mac_verification", "anchor_ts", "position", "split",
     "sequence_truncated", "sequence_X", "sequence_mask",
-})
+}) | GROUND_TRUTH_KEYS
 COUNT_IDX = SUMMARY_FEATURE_NAMES.index("all_count")
 
 

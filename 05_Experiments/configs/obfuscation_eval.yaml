@@ -1,0 +1,60 @@
+# Non-adaptive obfuscation evaluation (decisions D26-D33), 2026-11-26.
+# Frozen RF (run 20261118_m1_rf) and five-seed CNN (run 20261119_m2_cnn) on the ORIGINAL test rows
+# of each protocol, after whole-trace transformation and re-windowing with the original anchors.
+# All strength levels are INITIAL values approved on 2026-11-26; they are NOT tuned on any split.
+
+transform_seed: 20261126         # base seed; streams keyed by (seed, capture_id, mechanism)
+
+simulator:
+  max_packet_size: 1514          # D17b (must equal traffic_config.yaml simulator.max_packet_size)
+  link_rate_bps: 10000000        # D31: 10 Mbit/s serialisation (assumption; PingPong gives no PHY rate)
+  max_added_latency_s: 0.050     # D31: requested delays clipped; FIFO excess counted, never dropped
+
+dummy_sizes:
+  source: training_rows          # D30: outbound sizes at real positions of the protocol's training rows
+
+conditions:                      # mechanism directions default to outbound only (+1)
+  original: {}
+  pad_uniform_low:    {padding: {policy: uniform, max_bytes: 64}}
+  pad_uniform_medium: {padding: {policy: uniform, max_bytes: 128}}
+  pad_uniform_high:   {padding: {policy: uniform, max_bytes: 256}}
+  pad_block_low:      {padding: {policy: block, block_bytes: 64}}
+  pad_block_medium:   {padding: {policy: block, block_bytes: 128}}
+  pad_block_high:     {padding: {policy: block, block_bytes: 256}}
+  jitter_low:         {jitter: {max_delay_s: 0.005}}
+  jitter_medium:      {jitter: {max_delay_s: 0.010}}
+  jitter_high:        {jitter: {max_delay_s: 0.020}}
+  dummy_low:          {dummy: {rate_hz: 0.1}}
+  dummy_medium:       {dummy: {rate_hz: 0.5}}
+  dummy_high:         {dummy: {rate_hz: 1.0}}
+  combined_medium_uniform:       # D32: medium level of all three, uniform padding
+    padding: {policy: uniform, max_bytes: 128}
+    jitter: {max_delay_s: 0.010}
+    dummy: {rate_hz: 0.5}
+  combined_medium_block:         # D32: medium level of all three, block padding
+    padding: {policy: block, block_bytes: 128}
+    jitter: {max_delay_s: 0.010}
+    dummy: {rate_hz: 0.5}
+
+modes:
+  within_session:
+    processed_dir: 02_Datasets/processed/pingpong_m1
+  remote_holdout:
+    processed_dir: 02_Datasets/processed/pingpong_m1_remote_holdout
+
+window_kinds: [event, background]
+exclude_empty_windows: true      # row selection on the ORIGINAL data (same rows as the baselines)
+
+attackers:
+  rf:
+    results_dir: 05_Experiments/results/rf_baseline/20261118_m1_rf
+    checkpoints_dir: 05_Experiments/checkpoints/rf_baseline/20261118_m1_rf
+  cnn:
+    config: 05_Experiments/configs/cnn_baseline.yaml
+    results_dir: 05_Experiments/results/cnn_baseline/20261119_m2_cnn
+    checkpoints_dir: 05_Experiments/checkpoints/cnn_baseline/20261119_m2_cnn
+    seeds: [42, 43, 44, 45, 46]
+
+output:
+  transformed_root: 02_Datasets/transformed/obfuscation_eval   # git-ignored; never inside processed/
+  results_root: 05_Experiments/results/obfuscation_eval
