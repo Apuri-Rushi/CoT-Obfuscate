@@ -217,3 +217,39 @@ deterministic algorithms. Outputs (git-ignored, never overwritten):
 `02_Datasets/transformed/obfuscation_eval/<id>/<mode>/<condition>/windows.npz` and
 `05_Experiments/results/obfuscation_eval/<id>/` (`<mode>__<condition>.json`, `summary.json`,
 `summary.md`).
+
+## Adaptive attacker evaluation (Milestone 4)
+
+Additional dependency: matplotlib 3.10.0 and its pinned dependencies (`requirements.txt`).
+Requires everything listed for Milestone 3 (processed datasets, RF run `20261118_m1_rf`, CNN run
+`20261119_m2_cnn`). Config: `05_Experiments/configs/adaptive_eval.yaml` (conditions are taken from
+`obfuscation_eval.yaml`; seeds, designs, activity grid and selection rule are in the file).
+
+```powershell
+# 1. activity-aware scheduler selection: transforms train + val roles only, never test
+.venv\Scripts\python.exe 04_Implementation\run_activity_selection.py --run-id <sel_id>
+
+# 2. final evaluation (Designs T and M); the two protocols can run in separate processes
+.venv\Scripts\python.exe 04_Implementation\run_adaptive_eval.py --run-id <id> --modes within_session --conditions original pad_uniform_medium pad_block_medium jitter_medium dummy_low dummy_medium dummy_high combined_medium_uniform combined_medium_block
+.venv\Scripts\python.exe 04_Implementation\run_adaptive_eval.py --run-id <id> --modes remote_holdout --resume --conditions <same list>
+#    activity conditions only if selection.json names a selected setting:
+#    ... --resume --selection 05_Experiments\results\adaptive_obfuscation\<sel_id>\selection.json --conditions dummy_activity combined_activity
+
+# 3. aggregation, statistics and plots (no training; refuses to overwrite summary.json)
+.venv\Scripts\python.exe 04_Implementation\make_adaptive_report.py --run-id <id> --selection 05_Experiments\results\adaptive_obfuscation\<sel_id>\selection.json
+```
+
+* Randomness: transformation generators are keyed `(transform_seed, role, capture_id, mechanism)`
+  with roles train / val / test, so each role's noise is independent of the others and of the
+  processing order. Model seeds set Python / NumPy / torch seeds; CNN training uses 1 thread and
+  deterministic algorithms. Re-running a cell gives identical metrics.
+* `--resume` skips cells whose JSON file already exists; nothing is ever overwritten. Each
+  invocation writes its own `run_meta__<modes>__<timestamp>.json` (git commit, dirty flag, config
+  SHA-256, selection SHA-256 when given).
+* Outputs (git-ignored): `05_Experiments/results/adaptive_obfuscation/<id>/` and CNN checkpoints
+  in `05_Experiments/checkpoints/adaptive_obfuscation/<id>/`; transformed windows and RF models are
+  not stored (regenerable; array digests recorded per role).
+* Runtime of run `20261126_m4_adaptive` (Windows, 12 logical CPUs, CPU-only torch, the two
+  protocols in parallel processes, partly concurrent with the selection run): wall-clock ≈ 8.6 h
+  (within-session) and ≈ 6.7 h (remote-holdout), both including an apparent ≈ 4.7 h machine
+  suspension. Selection run: per-candidate times sum to ≈ 1.4 h.

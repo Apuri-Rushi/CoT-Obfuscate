@@ -42,8 +42,12 @@
   - [x] Replay redesign D27 (serialisation, latency bound, time-driven dummies) — 2026-11-26.
   - [x] Padding / jitter / dummy mechanisms, whole-trace transform, re-windowing (D26–D32).
   - [x] NON-ADAPTIVE evaluation vs frozen RF + 5-seed CNN (run 20261126_m3_obf; 247 tests passed).
-  - [ ] Adaptive attackers retrained on obfuscated traffic (RQ4).
-  - [ ] Multiple transformation seeds; parameter sweeps chosen without test data.
+  - [x] Adaptive attackers retrained on obfuscated traffic (RQ4; D34) — run 20261126_m4_adaptive.
+  - [x] Five transformation seeds (Design T) and five model seeds (Design M); mean, sd, 95 % t-intervals (D35).
+  - [x] Activity-aware dummy scheduler implemented (D36); validation-only selection (D37, run
+        20261126_m4_actsel): no candidate met the overhead budget, so not evaluated on test data.
+  - [x] Privacy–overhead tables and plots; Milestone 4 report (07_Documentation/milestone4_report.md); 270 tests passed.
+  - [ ] Obfuscation that withstands adaptive attackers (open: current mechanisms do not).
 - [ ] PPO implementation.
 - [ ] TinyLlama integration.
 - [ ] Full system integration.

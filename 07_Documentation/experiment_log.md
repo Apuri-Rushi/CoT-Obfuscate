@@ -1,8 +1,97 @@
 # Experiment Log
 
 Learning experiments so far: the Random Forest device-identification baseline
-(EXP-2026-11-18-RF, below), the 1D-CNN baselines and the first NON-ADAPTIVE obfuscation evaluation
-(EXP-2026-11-26-OBF). No RL or LLM experiments have been run.
+(EXP-2026-11-18-RF, below), the 1D-CNN baselines, the first NON-ADAPTIVE obfuscation evaluation
+(EXP-2026-11-26-OBF) and the Milestone 4 adaptive-attacker evaluation with the validation-only
+activity-aware scheduler selection (EXP-2026-11-26-ACTSEL, EXP-2026-11-26-ADAPT). No RL or LLM
+experiments have been run.
+
+## EXP-2026-11-26-ACTSEL — activity-aware dummy scheduler selection (validation only), run `20261126_m4_actsel`
+
+* Command: `run_activity_selection.py --run-id 20261126_m4_actsel` (exit 0; log
+  `05_Experiments/logs/20261126_m4_actsel.log`). Rule D37; transformation seed 1101, model seed 42.
+  Only the train and val roles were transformed (`test_data_used: false` in `selection.json`).
+* Reference constant-rate `dummy_medium`: pooled validation-window byte overhead 51.9 %,
+  mean validation macro-F1 95.4 % (RF and CNN × event / background × both protocols).
+  Budget = 0.5 × 51.9 % = 26.0 %.
+* **Result: no candidate qualifies; `selected = null`; threshold not relaxed.** The 8 candidates
+  had 31.0–97.4 % overhead (cheapest: λ_max 0.5/s, λ_min 0, W 10 s, k 5 at 31.0 %).
+* Every candidate also had a **higher** mean validation macro-F1 (96.5–97.5 %) than the constant-rate
+  reference (95.4 %), i.e. on validation data the activity-aware schedules made identification
+  easier, not harder, while not halving the overhead.
+* Consequence: `dummy_activity` and `combined_activity` (D38) were not evaluated on test data.
+* Caveat: remote-holdout validation macro-F1 is saturated (1.0 for most candidates), so the
+  selection metric is driven mainly by the within-session protocol.
+
+## EXP-2026-11-26-ADAPT — adaptive vs frozen attackers, multi-seed, run `20261126_m4_adaptive`
+
+**ADAPTIVE ATTACKER EVALUATION (D34–D40).** RF and CNN retrained on obfuscated training traffic
+with the Milestone 1/2 pipelines and fixed hyperparameters; train / val / test transformed with
+independent role-specific streams; CNN normalisation fitted on transformed training rows.
+Frozen = Milestone 2 models (non-adaptive reference). Accuracy and macro-F1 are fingerprinting
+performance, not privacy guarantees; simulation only.
+
+* Commands (exit 0 for both; logs `05_Experiments/logs/20261126_m4_adaptive_{within,remote}.log`):
+  `run_adaptive_eval.py --run-id 20261126_m4_adaptive --modes within_session --conditions <9>` and
+  `... --modes remote_holdout --resume --conditions <9>`, where <9> = original, pad_uniform_medium,
+  pad_block_medium, jitter_medium, dummy_low, dummy_medium, dummy_high, combined_medium_uniform,
+  combined_medium_block. Report: `make_adaptive_report.py --run-id 20261126_m4_adaptive --selection
+  .../20261126_m4_actsel/selection.json`.
+* Design T: transformation seeds 1101–1105 × model seed 42 (8 non-identity conditions). Design M:
+  transformation seed 1101 × model seeds 42–46 (original, dummy_medium, both combined). 57 cells per
+  protocol (114 total), 82 transformation records, each cell = RF + CNN for event and background.
+* Integrity: the `original` condition reproduced the Milestone 2 CNN test accuracy and macro-F1
+  exactly for all five seeds and the RF (seed 42) exactly, in both protocols and both window kinds
+  (runner aborts otherwise). 0 latency-bound violations; no window exceeded 256 packets; at most 5
+  real packets left a test window per condition (remote-holdout event, jitter / combined).
+* Outputs (git-ignored): `05_Experiments/results/adaptive_obfuscation/20261126_m4_adaptive/`
+  (`summary.md`, `summary.json`, `per_class.md`, `plots/`, `cells/`, `transforms/`), CNN checkpoints
+  in `05_Experiments/checkpoints/adaptive_obfuscation/20261126_m4_adaptive/`.
+
+Test macro-F1 (%), paired Design M comparison (transformation seed 1101; CNN mean ± sd over model
+seeds 42–46; frozen CNN = the five Milestone 2 models on the same transformed test traffic):
+
+| Protocol / windows | Condition | Adaptive RF | Frozen CNN | Adaptive CNN | Window byte ovh (Design T) |
+|---|---|---:|---:|---:|---:|
+| within / event | original | 96.7 | 94.4 ± 1.5 | 94.4 ± 1.5 | 0 % |
+| | dummy_medium | 92.0 ± 0.6 | 46.6 ± 10.1 | 92.3 ± 1.4 | 39.1 % |
+| | combined_medium_uniform | 92.7 ± 0.5 | 40.4 ± 6.8 | 92.4 ± 0.7 | 48.7 % |
+| within / background | original | 90.9 ± 0.2 | 88.7 ± 0.6 | 88.7 ± 0.6 | 0 % |
+| | dummy_medium | 88.2 ± 0.3 | 26.1 ± 1.7 | 84.8 ± 2.3 | 106.1 % |
+| | combined_medium_uniform | 87.6 ± 0.3 | 24.0 ± 2.9 | 82.5 ± 3.8 | 115.7 % |
+| remote / event | original | 100.0 | 93.5 ± 7.0 | 93.5 ± 7.0 | 0 % |
+| | dummy_medium | 100.0 | 79.8 ± 12.8 | 84.8 ± 10.4 | 39.2 % |
+| | combined_medium_uniform | 98.0 ± 2.5 | 76.8 ± 14.3 | 81.9 ± 10.8 | 53.7 % |
+| remote / background | original | 88.1 | 94.0 ± 5.3 | 94.0 ± 5.3 | 0 % |
+| | dummy_medium | 73.3 ± 0.1 | 41.4 ± 4.9 | 71.3 ± 4.7 | 233.1 % |
+| | combined_medium_uniform | 73.2 ± 0.1 | 38.5 ± 4.1 | 70.8 ± 4.2 | 254.5 % |
+
+Observations (descriptive; no significance tests):
+* **Adaptive attackers recover most of the frozen-attacker loss.** Within-session, retraining
+  raises CNN macro-F1 under dummy_medium / combined obfuscation from 22–47 % (frozen, Design M) to
+  82–92 %; across all dummy and combined conditions (Design T) the adaptive RF loses only 2.5–5.3
+  points (event) and 2.5–3.8 points (background) of macro-F1 relative to original traffic. The large Milestone 3 drops were therefore mostly a train/test
+  distribution mismatch, not robust protection.
+* **Padding and jitter (medium) have no material effect on adaptive attackers** (all within
+  3 points of original, except the seed-42 remote-event CNN, which is unstable, below).
+* **Higher constant dummy rates buy almost nothing against adaptive attackers.** Within-session
+  event adaptive RF macro-F1: 94.2 / 92.6 / 91.4 % at 0.1 / 0.5 / 1.0 dummies/s, while window byte
+  overhead goes 7.9 → 39.1 → 77.8 %; remote background is flat at ≈ 73 % from dummy_low onwards.
+* **Remote-holdout event: the adaptive RF keeps 97.6–100 % accuracy (macro-F1 ≥ 97.0 %) under every
+  condition.**
+* **The only sizeable adaptive reduction (remote-holdout background, 88.1 → 73 % RF, 94 → 71 % CNN)
+  comes from a single class:** tplink-plug recall falls to 0–5 % while the other four devices
+  stay at 88–100 % recall. It costs ≈ 47 % window bytes already at dummy_low and is not a general effect.
+* **Adaptive CNN is not always the stronger attacker.** In remote-holdout event windows the
+  adaptive RF reaches ≈ 100 % while the adaptive CNN varies strongly with the model seed
+  (sd 9–11 points); validation macro-F1 there is saturated at 1.0, so epoch selection is
+  uninformative. Privacy conclusions must use the strongest attacker per setting, and both
+  attackers are only lower bounds on an adversary.
+* **Sources of variation:** for the CNN, model-seed sd (0.7–10.8 points) is usually larger than
+  transformation-seed sd (0.5–6.9 points); for the RF, transformation-seed sd is ≤ 2.4 points.
+  Block padding is deterministic, so its results do not vary across transformation seeds.
+* Wall-clock: two model fits recorded ≈ 16,800 s and finished within 3 minutes of each other
+  (machine apparently suspended); medians are reported in `summary.md`. Results are unaffected.
 
 ## EXP-2026-11-26-OBF — padding / jitter / dummy injection vs FROZEN attackers, run `20261126_m3_obf`
 

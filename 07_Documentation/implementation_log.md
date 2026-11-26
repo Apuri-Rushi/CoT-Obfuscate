@@ -248,3 +248,65 @@ processed datasets, baseline checkpoints, baseline results, splits or attacker t
 * Frozen-model evaluation measures a NON-ADAPTIVE attacker only (D33).
 * One transformation seed per condition: variance due to transformation randomness is not
   measured yet.
+
+## 2026-11-26 — Milestone 4: adaptive attackers, multi-seed transformations, activity-aware dummies (D34–D40)
+
+Branch `feature/adaptive-attacker-evaluation` (from the Milestone 3 commit `e18d2e6`). No PPO / LLM
+code. No change to raw data, processed datasets, splits, Milestone 2 checkpoints or Milestone 3 results.
+
+| File | Change |
+|---|---|
+| `04_Implementation/obfuscation/activity.py` (new) | D36 scheduler: `recent_real_packets` (strictly causal count in `[t − W, t)` via `searchsorted`), `activity_rate`, `activity_schedule` (thinning of a λ_max Poisson process; sizes from the training-only distribution; outbound only) |
+| `04_Implementation/obfuscation/transform.py` | `dummy_activity` mechanism (mutually exclusive with constant-rate `dummy`); optional `role` key → generators keyed `(seed, role, capture, mechanism)`; `role=None` keeps the Milestone 3 keys (M3 results unchanged; tested); per-trace `dummy_schedule` stats |
+| `04_Implementation/evaluation/adaptive.py` (new) | `protocol_parts` (protocol parts + rows per role, on ORIGINAL data; asserts test ∩ train/val = ∅), `transform_roles` (each role transformed with its own stream; full-length role windows with NaN features outside the role's rows so a wrong-role read fails loudly), `adaptive_rf`, `adaptive_cnn` (same steps as the baseline `run_protocol`, built from its functions, with role-specific inputs; remote holdout keeps stage-1 / stage-2 inputs separate) |
+| `04_Implementation/evaluation/stats.py` (new) | mean, sample sd, two-sided t-interval |
+| `04_Implementation/run_activity_selection.py` (new) | D37 validation-only selection (train + val roles only; `assert "test" not in W`); pure `select()` rule |
+| `04_Implementation/run_adaptive_eval.py` (new) | Designs T and M; per (mode, condition, transformation seed): role transforms, frozen evaluation, window/trace overhead, timing; per model seed: adaptive RF + CNN; identity condition must reproduce Milestone 2 exactly; activity conditions only from a selection file (SHA-256 recorded); `--resume`; never overwrites |
+| `04_Implementation/make_adaptive_report.py` (new) | aggregation, Design T / Design M statistics, variance-source table, overhead / timing tables, per-class report, plots |
+| `05_Experiments/configs/adaptive_eval.yaml` (new) | seeds, designs, activity grid and rule, storage flags |
+| `requirements.txt` | + matplotlib 3.10.0 and its pinned dependencies (approved) |
+| `tests/test_activity_scheduler.py`, `tests/test_adaptive_pipeline.py` (new) | 23 tests (1 real-data) |
+
+### Design notes
+
+* **Why role windows instead of one merged dataset.** In the remote-holdout protocol the
+  `select_val` rows are validation inputs in stage 1 but training inputs (part of `train_all`)
+  in stage 2. They must therefore come from the val stream in stage 1 and from the train stream
+  in stage 2, which a single merged windows array cannot represent.
+* **Within-session independence.** Train, val and test windows come from the same capture; each
+  role transforms the whole trace with its own stream, so the obfuscation noise in test windows is
+  independent of the noise the attacker was trained on.
+* **Activity estimate.** Uses the original (pre-shaping) times of real packets in both directions,
+  i.e. when the device-side shaper observes them; never dummies, labels or device identity.
+* **Smoke validation (real data, before the full run).** Adaptive pipeline, `original` condition,
+  model seed 42: RF and CNN test accuracy / macro-F1 equal the Milestone 2 values exactly in all
+  four protocol × window-kind combinations.
+
+### Execution and post-run changes
+
+* Runs: selection `20261126_m4_actsel` (no candidate eligible; see experiment log) and final run
+  `20261126_m4_adaptive` (114 cells, 82 transformation records; identity checks passed).
+  Activity conditions were not run on test data because nothing was selected.
+* `run_adaptive_eval.py`: the run-meta file name gained the modes and a timestamp, so that two
+  processes on the same run id (one per protocol) do not write the same file.
+* `make_adaptive_report.py`, after inspecting the first generated summary (no results changed,
+  only presentation): (1) the Design T frozen-CNN column and plots now use the seed-42 frozen model,
+  the same model seed as the Design T adaptive CNN (previously the five-model mean was set against a
+  single adaptive seed, which made the original remote-event row look like a 9-point adaptive
+  loss); (2) the Design M table lists only conditions that have five model seeds and pairs the five
+  frozen CNNs with the five adaptive CNNs on the same transformed test traffic; (3) wall-clock
+  outliers (> 10× median) are listed and medians shown; (4) plot legends / labels repositioned.
+* Tests: full suite 270 passed (247 earlier + 23 new, incl. the real-data reproduction test),
+  `05_Experiments/logs/20261126_m4_pytest.log`.
+
+### Limitations
+
+* Two attackers (RF, CNN) with fixed Milestone 1/2 hyperparameters; no hyperparameter search on
+  obfuscated data and no Transformer. Adaptive results are lower bounds on an adversary.
+* Remote-holdout validation is saturated (macro-F1 1.0), so CNN epoch selection and the activity
+  selection metric carry little information for that protocol.
+* Small test sets (remote event: 600 windows, 5 classes); 5 seeds per design; t-intervals are
+  descriptive.
+* Activity-aware scheduler: only the approved 8-setting grid; no setting met the budget, so its
+  test-set behaviour is unknown (deliberately not measured).
+* Simulation only: outbound-only shaping, assumed 10 Mbit/s link, no TCP / cross-direction effects.
