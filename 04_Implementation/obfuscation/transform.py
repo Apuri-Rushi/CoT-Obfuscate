@@ -13,6 +13,13 @@ device trace it:
 
 Every real packet is emitted exactly once (checked); nothing is dropped. The original trace
 arrays are never modified.
+
+Milestone 4 additions (backward compatible):
+* ``dummy_activity`` mechanism (D36, ``obfuscation.activity``): causal activity-aware dummies;
+  mutually exclusive with the constant-rate ``dummy`` mechanism.
+* ``role`` (D34): when given, every generator is keyed by ``(seed, role, capture_id, mechanism)``
+  so the train / val / test transformations use independent random streams. With
+  ``role=None`` the keys are exactly those of Milestone 3 (results reproducible).
 """
 from __future__ import annotations
 
@@ -22,6 +29,7 @@ import numpy as np
 
 from traffic.traffic_replay import TrafficReplay
 
+from .activity import ActivityConfig, activity_schedule
 from .dummy import DummyConfig, SizeDistribution, dummy_schedule
 from .jitter import JitterConfig, jitter_requests
 from .padding import PaddingConfig, padding_requests
@@ -34,49 +42,66 @@ class Condition:
     padding: PaddingConfig | None = None
     jitter: JitterConfig | None = None
     dummy: DummyConfig | None = None
+    activity: ActivityConfig | None = None
+
+    def __post_init__(self) -> None:
+        if self.dummy is not None and self.activity is not None:
+            raise ValueError(f"condition {self.name!r}: use either dummy or dummy_activity, not both")
 
     @classmethod
     def from_dict(cls, name: str, d: dict | None) -> "Condition":
         d = d or {}
-        unknown = set(d) - {"padding", "jitter", "dummy"}
+        unknown = set(d) - {"padding", "jitter", "dummy", "dummy_activity"}
         if unknown:
             raise ValueError(f"condition {name!r}: unknown mechanism(s) {sorted(unknown)}")
         return cls(name,
                    PaddingConfig.from_dict(d["padding"]) if d.get("padding") else None,
                    JitterConfig.from_dict(d["jitter"]) if d.get("jitter") else None,
-                   DummyConfig.from_dict(d["dummy"]) if d.get("dummy") else None)
+                   DummyConfig.from_dict(d["dummy"]) if d.get("dummy") else None,
+                   ActivityConfig.from_dict(d["dummy_activity"]) if d.get("dummy_activity") else None)
 
     @property
     def is_identity(self) -> bool:
-        return self.padding is None and self.jitter is None and self.dummy is None
+        return (self.padding is None and self.jitter is None and self.dummy is None
+                and self.activity is None)
 
     def as_dict(self) -> dict:
         out = {}
-        for k in ("padding", "jitter", "dummy"):
+        for k, key in (("padding", "padding"), ("jitter", "jitter"), ("dummy", "dummy"),
+                       ("activity", "dummy_activity")):
             v = getattr(self, k)
             if v is not None:
-                out[k] = {f: (list(x) if isinstance(x, tuple) else x) for f, x in vars(v).items()}
+                out[key] = {f: (list(x) if isinstance(x, tuple) else x) for f, x in vars(v).items()}
         return out
 
 
 def transform_trace(times, sizes, directions, cond: Condition, sim_cfg: dict, *, seed: int,
                     capture_id: str, span: tuple[float, float] | None = None,
-                    size_dist: SizeDistribution | None = None) -> tuple[dict, dict]:
+                    size_dist: SizeDistribution | None = None,
+                    role: str | None = None) -> tuple[dict, dict]:
     """Transform one device trace. ``span`` = (start, end) of the capture for dummy timing
-    (required when ``cond.dummy`` is set). Returns ``(emitted_record, overhead_dict)``."""
+    (required when a dummy mechanism is set). ``role`` selects an independent random stream
+    (D34). Returns ``(emitted_record, overhead_dict)``."""
     times = np.asarray(times, dtype="f8")
     sizes = np.asarray(sizes, dtype="i8")
     directions = np.asarray(directions, dtype="i1")
     n = len(times)
-    pad = (padding_requests(sizes, directions, cond.padding, generator(seed, capture_id, "padding"))
+    keys = (capture_id,) if role is None else (str(role), capture_id)
+    pad = (padding_requests(sizes, directions, cond.padding, generator(seed, *keys, "padding"))
            if cond.padding else np.zeros(n, dtype="i8"))
-    delay = (jitter_requests(directions, cond.jitter, generator(seed, capture_id, "jitter"))
+    delay = (jitter_requests(directions, cond.jitter, generator(seed, *keys, "jitter"))
              if cond.jitter else np.zeros(n))
-    if cond.dummy:
+    sched_stats = None
+    if cond.dummy or cond.activity:
         if span is None or size_dist is None:
             raise ValueError("dummy injection needs the capture span and a size distribution")
+    if cond.dummy:
         dt, ds, dd = dummy_schedule(span[0], span[1], cond.dummy, size_dist,
-                                    generator(seed, capture_id, "dummy"))
+                                    generator(seed, *keys, "dummy"))
+    elif cond.activity:
+        # activity is estimated from REAL packets only (original arrival times), never dummies
+        dt, ds, dd, sched_stats = activity_schedule(span[0], span[1], cond.activity, size_dist,
+                                                    generator(seed, *keys, "dummy_activity"), times)
     else:
         dt, ds, dd = np.zeros(0), np.zeros(0, dtype="i8"), np.zeros(0, dtype="i1")
 
@@ -119,6 +144,7 @@ def transform_trace(times, sizes, directions, cond: Condition, sim_cfg: dict, *,
         "span_s": span_s,
         "added_bytes_per_s": float(ov.added_bytes / span_s) if span_s > 0 else None,
         "lost_real_packets": 0,
+        "dummy_schedule": sched_stats,
     }
     if overhead["transformed_bytes"] != overhead["original_bytes"] + overhead["added_bytes"]:
         raise AssertionError("byte accounting mismatch")
