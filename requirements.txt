@@ -19,3 +19,14 @@ MarkupSafe==3.0.3       # torch dependency
 mpmath==1.3.0           # torch dependency
 networkx==3.4.2         # torch dependency
 sympy==1.13.1           # torch dependency
+# Plots for Milestone 4 reports (added 2026-11-26, approved)
+matplotlib==3.10.0
+contourpy==1.3.2        # matplotlib dependency
+cycler==0.12.1          # matplotlib dependency
+fonttools==4.65.0       # matplotlib dependency
+kiwisolver==1.5.1       # matplotlib dependency
+pillow==12.3.0          # matplotlib dependency
+pyparsing==3.3.3        # matplotlib dependency
+python-dateutil==3.0.0  # matplotlib dependency
+six==1.17.0             # python-dateutil dependency
+packaging==26.3         # matplotlib / pytest dependency
