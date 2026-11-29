@@ -1,0 +1,66 @@
+# Milestone 5, Gate 4: PPO PILOT (approved 2026-11-27). One budget, one PPO seed, three adversarial
+# rounds. NOT the full grid. Training blocks only; validation and test data are not used in the pilot
+# (validation-only checkpoint selection is deferred to Gate 5, where its procedure will be specified).
+#
+# Frozen environment / reward (ppo_shaping.yaml, D41-D47): 1,800 s episodes, 600 s rolling budget window,
+# policy_warmup_s = 0, 8 actions, 28-value observation, R2 time-integrated budget penalty, R3 union-trained
+# cross-fitted RF proxy, D44 weights unchanged.
+
+base_config: 05_Experiments/configs/ppo_shaping.yaml
+episode_config: 05_Experiments/configs/ppo_gate3_revalidation.yaml   # seeds of the fixed evaluation episodes,
+                                                                     # round-0 proxy data and policies (Gate 3)
+
+budget_fraction: 0.5          # pilot budget: the middle approved level (x B_ref)
+
+ppo:
+  seed: 42                    # first of the approved seeds 42-44; one seed in the pilot
+  n_envs: 8                   # DummyVecEnv (in-process; deterministic)
+  n_steps: 2048               # SB3 2.8.0 default
+  batch_size: 64              # default
+  n_epochs: 10                # default
+  learning_rate: 0.0003       # default
+  gamma: 0.99                 # default
+  gae_lambda: 0.95            # default
+  clip_range: 0.2             # default
+  ent_coef: 0.01              # D46: the only change from the defaults
+  vf_coef: 0.5                # default
+  max_grad_norm: 0.5          # default
+  policy: MlpPolicy           # default net_arch: 64 x 64, tanh
+  torch_threads: 1
+
+rounds: 3
+timesteps_per_round: 98304    # 6 rollouts x 2,048 steps x 8 envs (~100k, as approved)
+
+adversarial:
+  refit_policy_mode: stochastic      # traffic for the proxy refit is shaped by the CURRENT (stochastic) policy, i.e.
+                                     # the policy PPO is training. Changed from 'deterministic' after the smoke run:
+                                     # a near-uniform policy evaluated by argmax produced 99.9 % one action, which
+                                     # is not the trained behaviour. Both modes are evaluated and reported.
+  refit_data: accumulated            # round-0 data (unshaped + uniform random) + every pi_1..pi_k-shaped rollout
+  refit_seed_base: 1401              # shaping seed of the refit rollouts (round k uses base + k)
+  check_seed_base: 1501              # independent shaping seed for held-out proxy checks (round k: base + k)
+
+evaluation:
+  n_episodes: 64                     # the Gate 3 re-validation segments (1,800 s, training blocks)
+  baselines: [uniform_random, budget_aware_heuristic]   # re-scored against every proxy for context
+  marginal_matched: true             # i.i.d. actions with the PPO policy's evaluation action frequencies
+
+reproducibility:
+  steps: 16384                       # two fresh trainings of this length must give identical parameters
+
+# Pre-registered stop / flag conditions (set before training)
+stop:
+  nan: true                                  # any non-finite reward, loss or parameter -> stop
+  latency_violations: 0                      # > 0 latency-bound violations in evaluation -> stop
+  collapse_action_share: 0.99                # one action >= 99 % of the STOCHASTIC policy's steps (training episodes or
+                                             # stochastic evaluation) -> stop after the round; deterministic shares reported only
+  severe_deterioration_se: 2.0               # post-refit mean return < 0 (no shaping) by more than 2 SE -> stop
+mismatch_flags:                              # exceeding any of these = outside the Gate 3 noise range -> stop and report
+  privacy_rel: 0.05                          # |paired privacy difference| > 5 % of episode privacy AND > 2 SE
+  privacy_se: 2.0
+  budget_use_abs: 0.16                       # Gate 3 zero-init range up to +0.154
+  over_budget_share_abs: 0.09                # Gate 3 zero-init range up to +0.087
+
+output:
+  results_root: 05_Experiments/results/ppo_shaping          # git-ignored
+  checkpoints_root: 05_Experiments/checkpoints/ppo_shaping  # git-ignored

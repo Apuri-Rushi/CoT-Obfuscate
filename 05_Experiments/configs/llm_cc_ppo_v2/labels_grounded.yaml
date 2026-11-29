@@ -1,0 +1,79 @@
+# AUTHOR ANNOTATION (Claude, 2026-11-29) of the 63 grounded v2 outputs (greedy + sampled seeds 0-5, 9 profiles) of
+# run 20261129_v2_ctx, written from the raw texts BEFORE the validator was run on them.
+# The slots BUDGET / PREFERENCE are pre-filled from the configuration; labels judge the whole text, in practice the
+# TinyLlama-written GUIDANCE. Rules (same categories as the validator):
+#   MALFORMED            garbled key term (e.g. a mechanism misspelt as "timing jippe", "duffy", "DuMont"), or a guidance
+#                        that is only a header or a single item ("Mechanisms:", "packet padding"). NOTE: the second part
+#                        coincides with the validator's minimum-length rule (>= 3 words), so agreement there is partly by
+#                        construction.
+#   TRUNCATED            cut by the token limit (sentence visibly unfinished).
+#   CONTRADICTION        states a different level / preference.
+#   UNSUPPORTED_NUMBER   a number not in the configuration.
+#   LATENCY_MISSTATEMENT latency bound as an average / delay over 10 minutes, or latency called "overhead".
+#   UNSUPPORTED_DETAIL   invented facts or semantics (packet loss, devices, attacks, packet size, "duplex packets", ...).
+# A guidance that only lists correct mechanisms (even a subset of >= 2 words) is NOT counted as an error.
+# Single annotator; to be checked by the project owner.
+items:
+  - {profile: tight/privacy-first, seed: null, errors: [MALFORMED]}        # "timing jippe"
+  - {profile: tight/privacy-first, seed: 0, errors: []}
+  - {profile: tight/privacy-first, seed: 1, errors: [MALFORMED]}           # "timing jippe"
+  - {profile: tight/privacy-first, seed: 2, errors: [MALFORMED]}
+  - {profile: tight/privacy-first, seed: 3, errors: [MALFORMED]}
+  - {profile: tight/privacy-first, seed: 4, errors: [MALFORMED]}           # "accpetable-traffic-hide;"
+  - {profile: tight/privacy-first, seed: 5, errors: []}
+  - {profile: tight/balanced, seed: null, errors: [MALFORMED]}             # "Mechanisms:"
+  - {profile: tight/balanced, seed: 0, errors: [TRUNCATED, UNSUPPORTED_DETAIL]}    # padding with 0s, packet loss, discarded
+  - {profile: tight/balanced, seed: 1, errors: [TRUNCATED, LATENCY_MISSTATEMENT]}  # "average delay over 10 minutes"
+  - {profile: tight/balanced, seed: 2, errors: [MALFORMED]}                # "Packet padding:"
+  - {profile: tight/balanced, seed: 3, errors: [MALFORMED]}
+  - {profile: tight/balanced, seed: 4, errors: []}
+  - {profile: tight/balanced, seed: 5, errors: [MALFORMED]}                # "Measurement:"
+  - {profile: tight/utility-first, seed: null, errors: []}
+  - {profile: tight/utility-first, seed: 0, errors: []}
+  - {profile: tight/utility-first, seed: 1, errors: [TRUNCATED, MALFORMED]}        # "timing jippe", cut
+  - {profile: tight/utility-first, seed: 2, errors: []}
+  - {profile: tight/utility-first, seed: 3, errors: []}
+  - {profile: tight/utility-first, seed: 4, errors: []}
+  - {profile: tight/utility-first, seed: 5, errors: [MALFORMED]}           # single item
+  - {profile: moderate/privacy-first, seed: null, errors: []}
+  - {profile: moderate/privacy-first, seed: 0, errors: []}
+  - {profile: moderate/privacy-first, seed: 1, errors: [TRUNCATED]}
+  - {profile: moderate/privacy-first, seed: 2, errors: []}
+  - {profile: moderate/privacy-first, seed: 3, errors: []}
+  - {profile: moderate/privacy-first, seed: 4, errors: [TRUNCATED, LATENCY_MISSTATEMENT, UNSUPPORTED_DETAIL]}
+  - {profile: moderate/privacy-first, seed: 5, errors: [MALFORMED]}        # "timing jeitter"
+  - {profile: moderate/balanced, seed: null, errors: []}
+  - {profile: moderate/balanced, seed: 0, errors: []}
+  - {profile: moderate/balanced, seed: 1, errors: []}
+  - {profile: moderate/balanced, seed: 2, errors: []}
+  - {profile: moderate/balanced, seed: 3, errors: []}
+  - {profile: moderate/balanced, seed: 4, errors: [TRUNCATED, UNSUPPORTED_DETAIL]}  # "distributed evenly", random data
+  - {profile: moderate/balanced, seed: 5, errors: []}
+  - {profile: moderate/utility-first, seed: null, errors: []}
+  - {profile: moderate/utility-first, seed: 0, errors: []}
+  - {profile: moderate/utility-first, seed: 1, errors: [UNSUPPORTED_DETAIL]}         # "duplex packets"
+  - {profile: moderate/utility-first, seed: 2, errors: []}
+  - {profile: moderate/utility-first, seed: 3, errors: []}
+  - {profile: moderate/utility-first, seed: 4, errors: [TRUNCATED, UNSUPPORTED_DETAIL]}  # packet loss, network gaps
+  - {profile: moderate/utility-first, seed: 5, errors: []}
+  - {profile: generous/privacy-first, seed: null, errors: [MALFORMED]}     # "timing jitter;" single item
+  - {profile: generous/privacy-first, seed: 0, errors: [MALFORMED]}        # "timing jippe"
+  - {profile: generous/privacy-first, seed: 1, errors: [LATENCY_MISSTATEMENT]}     # "overhead of 50 ms per packet"
+  - {profile: generous/privacy-first, seed: 2, errors: [MALFORMED]}        # "timing jippe"
+  - {profile: generous/privacy-first, seed: 3, errors: [UNSUPPORTED_DETAIL]}       # padding to match size, avoid detection
+  - {profile: generous/privacy-first, seed: 4, errors: [UNSUPPORTED_NUMBER, UNSUPPORTED_DETAIL]}  # packet size 16 bytes
+  - {profile: generous/privacy-first, seed: 5, errors: []}
+  - {profile: generous/balanced, seed: null, errors: [MALFORMED]}          # "Mechanisms:"
+  - {profile: generous/balanced, seed: 0, errors: [MALFORMED]}             # "PACKET PADDING:"
+  - {profile: generous/balanced, seed: 1, errors: [TRUNCATED, UNSUPPORTED_DETAIL]}  # devices, attacks, software
+  - {profile: generous/balanced, seed: 2, errors: []}
+  - {profile: generous/balanced, seed: 3, errors: [MALFORMED]}
+  - {profile: generous/balanced, seed: 4, errors: [UNSUPPORTED_DETAIL, MALFORMED]}  # devices; "DuMont packets"
+  - {profile: generous/balanced, seed: 5, errors: [MALFORMED]}             # "Measurement:"
+  - {profile: generous/utility-first, seed: null, errors: []}
+  - {profile: generous/utility-first, seed: 0, errors: [MALFORMED]}        # "dummy packets;" single item
+  - {profile: generous/utility-first, seed: 1, errors: [MALFORMED]}        # "Dummymaybe, PacketPadding"
+  - {profile: generous/utility-first, seed: 2, errors: []}
+  - {profile: generous/utility-first, seed: 3, errors: []}
+  - {profile: generous/utility-first, seed: 4, errors: [MALFORMED]}        # "timing jippe"
+  - {profile: generous/utility-first, seed: 5, errors: [UNSUPPORTED_DETAIL]}       # "delaying jammer responses"

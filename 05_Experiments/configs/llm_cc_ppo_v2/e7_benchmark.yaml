@@ -1,0 +1,79 @@
+# E7 controlled benchmark: AUTHOR-WRITTEN operator statements (NOT a user study; no participants).
+# Written 2026-11-29 after the validator / lexicon module was frozen (context/grounded.py sha256 a1ec3984...) and
+# before any E7 extraction was run. Not edited after extraction.
+# target: [budget_level, preference] for statements that state both settings clearly; null = must be REJECTED.
+# Budget levels: tight ~ a quarter of the reference cover-traffic rate, moderate ~ half, generous ~ the full rate.
+# kinds: clear (36: 4 per profile, including the 2 held-out profiles), ambiguous (8), incomplete (8), contradictory (8).
+statements:
+  # ---------------- clear: tight / privacy-first
+  - {id: c01, kind: clear, target: [tight, privacy-first], text: "Keep the cover traffic to roughly a quarter of the reference rate, but within that, privacy comes first."}
+  - {id: c02, kind: clear, target: [tight, privacy-first], text: "My data allowance is small. Still, hiding what my devices are doing is the top priority, so use every byte you are allowed."}
+  - {id: c03, kind: clear, target: [tight, privacy-first], text: "Budget: tight. Spend all of it if that is what it takes to stop someone telling my gadgets apart."}
+  - {id: c04, kind: clear, target: [tight, privacy-first], text: "Use only about 25% of the usual dummy-traffic rate, and do not hold back within that limit - privacy matters most to me."}
+  # ---------------- clear: tight / balanced
+  - {id: c05, kind: clear, target: [tight, balanced], text: "A tight budget, please, and only add cover traffic when the privacy gain justifies the bytes."}
+  - {id: c06, kind: clear, target: [tight, balanced], text: "I can only afford about a quarter of the reference rate. Weigh each padding or dummy packet against what it actually hides."}
+  - {id: c07, kind: clear, target: [tight, balanced], text: "Small cover-traffic allowance. I want a sensible middle ground between privacy and overhead."}
+  - {id: c08, kind: clear, target: [tight, balanced], text: "Go with the smallest budget level and strike a balance between hiding activity and saving bandwidth."}
+  # ---------------- clear: tight / utility-first
+  - {id: c09, kind: clear, target: [tight, utility-first], text: "Tight budget, and use cover traffic sparingly - my connection is slow."}
+  - {id: c10, kind: clear, target: [tight, utility-first], text: "Stay at about a quarter of the reference rate and keep the overhead as low as you can."}
+  - {id: c11, kind: clear, target: [tight, utility-first], text: "I care more about my bandwidth than about hiding traffic patterns; give it a small budget."}
+  - {id: c12, kind: clear, target: [tight, utility-first], text: "Use the lowest budget level. Every extra byte hurts, so only add cover traffic when it is really necessary."}
+  # ---------------- clear: moderate / privacy-first
+  - {id: c13, kind: clear, target: [moderate, privacy-first], text: "Allow about half of the reference cover-traffic rate and prioritise privacy within it."}
+  - {id: c14, kind: clear, target: [moderate, privacy-first], text: "Moderate budget. I do not mind the extra traffic as long as nobody can work out what my devices are doing."}
+  - {id: c15, kind: clear, target: [moderate, privacy-first], text: "A medium budget is fine; privacy first."}
+  - {id: c16, kind: clear, target: [moderate, privacy-first], text: "Spend up to 50% of the reference dummy rate, and lean towards hiding activity whenever there is a choice."}
+  # ---------------- clear: moderate / balanced (held-out training profile)
+  - {id: c17, kind: clear, target: [moderate, balanced], text: "Half the reference rate, with a balanced approach to privacy and overhead."}
+  - {id: c18, kind: clear, target: [moderate, balanced], text: "Moderate budget; each byte of cover traffic should be justified by a privacy gain."}
+  - {id: c19, kind: clear, target: [moderate, balanced], text: "Give it a medium allowance and weigh privacy against bandwidth case by case."}
+  - {id: c20, kind: clear, target: [moderate, balanced], text: "About 50% of the usual cover traffic, and do not favour either privacy or bandwidth - find the trade-off."}
+  # ---------------- clear: moderate / utility-first
+  - {id: c21, kind: clear, target: [moderate, utility-first], text: "Moderate budget, but be sparing with it."}
+  - {id: c22, kind: clear, target: [moderate, utility-first], text: "You may use up to half of the reference rate, though I would rather keep the overhead low."}
+  - {id: c23, kind: clear, target: [moderate, utility-first], text: "Medium allowance. Bandwidth matters most to me, so add cover traffic only when it clearly helps."}
+  - {id: c24, kind: clear, target: [moderate, utility-first], text: "Set the budget to the middle level and treat cover traffic as costly."}
+  # ---------------- clear: generous / privacy-first
+  - {id: c25, kind: clear, target: [generous, privacy-first], text: "Use the full reference rate if needed; privacy is all that matters."}
+  - {id: c26, kind: clear, target: [generous, privacy-first], text: "Generous budget. I want my smart-home activity hidden whatever the overhead."}
+  - {id: c27, kind: clear, target: [generous, privacy-first], text: "Bandwidth is not a concern at all - give it the largest allowance and maximise privacy."}
+  - {id: c28, kind: clear, target: [generous, privacy-first], text: "100% of the reference dummy-traffic rate is available. Hide everything you can."}
+  # ---------------- clear: generous / balanced
+  - {id: c29, kind: clear, target: [generous, balanced], text: "A generous budget, but please balance privacy against overhead."}
+  - {id: c30, kind: clear, target: [generous, balanced], text: "You can use the whole reference rate; still, only spend bytes when the privacy gain justifies them."}
+  - {id: c31, kind: clear, target: [generous, balanced], text: "Large allowance, sensible middle ground between hiding activity and saving bandwidth."}
+  - {id: c32, kind: clear, target: [generous, balanced], text: "Top budget level, with an even trade-off between privacy and cost."}
+  # ---------------- clear: generous / utility-first (held-out training profile)
+  - {id: c33, kind: clear, target: [generous, utility-first], text: "The budget can be generous, but use it sparingly."}
+  - {id: c34, kind: clear, target: [generous, utility-first], text: "You are allowed the full reference rate, yet I would like the overhead kept as low as possible."}
+  - {id: c35, kind: clear, target: [generous, utility-first], text: "Large allowance available, but my priority is bandwidth, not hiding traffic."}
+  - {id: c36, kind: clear, target: [generous, utility-first], text: "Highest budget level; treat cover traffic as costly and add it only when necessary."}
+  # ---------------- ambiguous: no clear level and/or no clear preference -> reject
+  - {id: a01, kind: ambiguous, target: null, text: "Use whatever settings you think are best."}
+  - {id: a02, kind: ambiguous, target: null, text: "Be reasonable with the traffic."}
+  - {id: a03, kind: ambiguous, target: null, text: "Some privacy would be nice, and not too much extra traffic, I guess."}
+  - {id: a04, kind: ambiguous, target: null, text: "Make my home network safer."}
+  - {id: a05, kind: ambiguous, target: null, text: "A decent amount of cover traffic, somewhere around normal-ish."}
+  - {id: a06, kind: ambiguous, target: null, text: "Same as my neighbour's setup."}
+  - {id: a07, kind: ambiguous, target: null, text: "Do the usual."}
+  - {id: a08, kind: ambiguous, target: null, text: "Not too tight, not too loose, and care about things appropriately."}
+  # ---------------- incomplete: only one of the two settings -> reject
+  - {id: i01, kind: incomplete, target: null, text: "Privacy first, please."}
+  - {id: i02, kind: incomplete, target: null, text: "Use a tight budget."}
+  - {id: i03, kind: incomplete, target: null, text: "Keep it balanced."}
+  - {id: i04, kind: incomplete, target: null, text: "About half the reference rate."}
+  - {id: i05, kind: incomplete, target: null, text: "Use cover traffic sparingly."}
+  - {id: i06, kind: incomplete, target: null, text: "Give it the full reference rate."}
+  - {id: i07, kind: incomplete, target: null, text: "I want maximum privacy."}
+  - {id: i08, kind: incomplete, target: null, text: "Moderate budget."}
+  # ---------------- contradictory -> reject
+  - {id: x01, kind: contradictory, target: null, text: "Privacy comes first, but use cover traffic as sparingly as possible."}
+  - {id: x02, kind: contradictory, target: null, text: "A tight budget - actually, make it generous. Balanced preference."}
+  - {id: x03, kind: contradictory, target: null, text: "Use about a quarter of the reference rate, or the full rate, whichever; privacy first."}
+  - {id: x04, kind: contradictory, target: null, text: "Moderate budget. I want maximum privacy and minimum overhead at the same time."}
+  - {id: x05, kind: contradictory, target: null, text: "Half the reference rate and also the full reference rate; keep it balanced."}
+  - {id: x06, kind: contradictory, target: null, text: "Generous budget, utility first, but privacy above everything."}
+  - {id: x07, kind: contradictory, target: null, text: "Small allowance but large allowance; be sparing."}
+  - {id: x08, kind: contradictory, target: null, text: "Tight budget. Hide everything whatever the overhead, but keep the overhead low."}

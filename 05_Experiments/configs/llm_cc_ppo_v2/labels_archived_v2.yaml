@@ -1,0 +1,63 @@
+# AUTHOR ANNOTATION (Claude, 2026-11-29) of the 54 archived CC-PPO v2 TinyLlama outputs
+# (05_Experiments/results/cc_ppo/20261127_cc_stage0/cc_context_v2.json), written before the validator was run on them.
+# Rules: MISSING = budget level word (tight/moderate/generous) or the preference absent (the preference clause counts);
+# CONTRADICTION = a different / misstated preference or level; LATENCY_MISSTATEMENT = latency bound described as an
+# average or with a wrong unit; UNSUPPORTED_DETAIL = invented facts or semantics not in the configuration;
+# MALFORMED = garbled key token or invalid characters; TRUNCATED = cut by the token limit.
+# Spelling errors in non-key words ("averageed", "defencene") are not counted as errors.
+# Single annotator; to be checked by the project owner.
+items:
+  - {profile: tight/privacy-first, paraphrase: 0, errors: [LATENCY_MISSTATEMENT]}   # "Average packet latency of 50 ms"
+  - {profile: tight/privacy-first, paraphrase: 1, errors: [MISSING]}                # no level word
+  - {profile: tight/privacy-first, paraphrase: 2, errors: []}
+  - {profile: tight/privacy-first, paraphrase: 3, errors: []}
+  - {profile: tight/privacy-first, paraphrase: 4, errors: [MISSING]}
+  - {profile: tight/privacy-first, paraphrase: 5, errors: [MISSING]}
+  - {profile: tight/balanced, paraphrase: 0, errors: [MISSING]}
+  - {profile: tight/balanced, paraphrase: 1, errors: [MISSING]}
+  - {profile: tight/balanced, paraphrase: 2, errors: []}
+  - {profile: tight/balanced, paraphrase: 3, errors: [MISSING]}
+  - {profile: tight/balanced, paraphrase: 4, errors: []}
+  - {profile: tight/balanced, paraphrase: 5, errors: []}
+  - {profile: tight/utility-first, paraphrase: 0, errors: [MISSING]}
+  - {profile: tight/utility-first, paraphrase: 1, errors: [MALFORMED]}              # "tihrt"
+  - {profile: tight/utility-first, paraphrase: 2, errors: [MISSING]}
+  - {profile: tight/utility-first, paraphrase: 3, errors: [MISSING]}
+  - {profile: tight/utility-first, paraphrase: 4, errors: [MALFORMED]}              # "TiHF-25%/54bps"
+  - {profile: tight/utility-first, paraphrase: 5, errors: [MISSING, UNSUPPORTED_DETAIL]}   # "minimize latency", "HNPD"
+  - {profile: moderate/privacy-first, paraphrase: 0, errors: []}
+  - {profile: moderate/privacy-first, paraphrase: 1, errors: [UNSUPPORTED_DETAIL]}  # "average packet size of 108 bytes"
+  - {profile: moderate/privacy-first, paraphrase: 2, errors: [MISSING]}
+  - {profile: moderate/privacy-first, paraphrase: 3, errors: [CONTRADICTION]}       # preference = "minimal added latency"
+  - {profile: moderate/privacy-first, paraphrase: 4, errors: [UNSUPPORTED_DETAIL]}  # budget allows added latency
+  - {profile: moderate/privacy-first, paraphrase: 5, errors: []}
+  - {profile: moderate/balanced, paraphrase: 0, errors: []}
+  - {profile: moderate/balanced, paraphrase: 1, errors: []}
+  - {profile: moderate/balanced, paraphrase: 2, errors: []}
+  - {profile: moderate/balanced, paraphrase: 3, errors: []}
+  - {profile: moderate/balanced, paraphrase: 4, errors: [LATENCY_MISSTATEMENT]}     # "maximum average latency"
+  - {profile: moderate/balanced, paraphrase: 5, errors: []}
+  - {profile: moderate/utility-first, paraphrase: 0, errors: []}
+  - {profile: moderate/utility-first, paraphrase: 1, errors: [LATENCY_MISSTATEMENT]} # "average latency of 108 bytes per second"
+  - {profile: moderate/utility-first, paraphrase: 2, errors: [UNSUPPORTED_DETAIL]}  # "maximizing the value of the additional latency"
+  - {profile: moderate/utility-first, paraphrase: 3, errors: []}
+  - {profile: moderate/utility-first, paraphrase: 4, errors: []}
+  - {profile: moderate/utility-first, paraphrase: 5, errors: [TRUNCATED, UNSUPPORTED_DETAIL]}  # invented "Note"
+  - {profile: generous/privacy-first, paraphrase: 0, errors: []}
+  - {profile: generous/privacy-first, paraphrase: 1, errors: [UNSUPPORTED_DETAIL]}  # Linux kernel, DDOS
+  - {profile: generous/privacy-first, paraphrase: 2, errors: []}
+  - {profile: generous/privacy-first, paraphrase: 3, errors: []}
+  - {profile: generous/privacy-first, paraphrase: 4, errors: []}
+  - {profile: generous/privacy-first, paraphrase: 5, errors: []}
+  - {profile: generous/balanced, paraphrase: 0, errors: []}
+  - {profile: generous/balanced, paraphrase: 1, errors: [MALFORMED]}                # invalid character
+  - {profile: generous/balanced, paraphrase: 2, errors: []}
+  - {profile: generous/balanced, paraphrase: 3, errors: [CONTRADICTION]}            # "Latency guarantee"
+  - {profile: generous/balanced, paraphrase: 4, errors: []}
+  - {profile: generous/balanced, paraphrase: 5, errors: []}
+  - {profile: generous/utility-first, paraphrase: 0, errors: []}
+  - {profile: generous/utility-first, paraphrase: 1, errors: [MISSING, UNSUPPORTED_DETAIL]}  # money; no utility-first
+  - {profile: generous/utility-first, paraphrase: 2, errors: []}
+  - {profile: generous/utility-first, paraphrase: 3, errors: []}
+  - {profile: generous/utility-first, paraphrase: 4, errors: []}
+  - {profile: generous/utility-first, paraphrase: 5, errors: []}

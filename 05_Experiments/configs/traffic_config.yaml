@@ -1,0 +1,157 @@
+# CoT-Obfuscate — Milestone 1 traffic pipeline configuration.
+# Paths are relative to the repository root. See 07_Documentation/dataset_report.md,
+# implementation_log.md and milestone1_validation.md for the rationale behind every value.
+
+seed: 42                       # recorded in the manifest; the pipeline itself uses no RNG
+
+dataset:
+  name: pingpong
+  root: 02_Datasets/raw/PingPong
+  timezone: America/Los_Angeles  # inferred: events fall inside every capture window (DST-aware)
+  hash_raw_files: true           # SHA-256 of every raw file used -> manifest.json
+
+output_dir: 02_Datasets/processed/pingpong_m1
+
+private_mappings: 05_Experiments/configs/private/device_mappings.yaml   # git-ignored: device_mac + full evidence per capture
+
+packets:
+  size_field: frame_len          # frame_len (Ethernet, as captured) | ip_len
+  include_non_ip: false          # ARP/EAPOL etc. dropped (not visible beyond the LAN)
+  exclude_lan_peers: false       # keep device<->LAN traffic; threat model not yet fixed
+  # No size cap/normalisation: only 29 of 146,486 device frames exceed 1514 B (validation 2026-11-18)
+
+windows:
+  pre_event_s: 1.0               # event stamps have 1 s resolution; stamp is printed before the tap
+  post_event_s: 30.0             # APPROVED D15 (2026-11-18); chosen from train/val statistics
+  background_windows: true       # one window midway between consecutive events
+
+features:
+  sequence_length: 256           # APPROVED D16 (2026-11-18); train/val max 194 packets at 30 s
+
+simulator:                       # read by TrafficReplay.from_config (not used by preprocessing)
+  max_packet_size: 1514          # APPROVED D17b: padding never grows a packet beyond this
+
+split:
+  strategy: temporal_blocked     # temporal_blocked | by_scenario
+  fractions: [0.6, 0.2, 0.2]     # train / val / test, by event order within each capture
+  guard_events: 1                # boundary event (+ following background window) dropped
+  by_scenario:                   # used only when strategy: by_scenario
+    local-phone: train
+    remote-phone: test
+
+# ---------------------------------------------------------------------------------------
+# Device MACs are NOT supplied by the dataset. Each MAC was first inferred from traffic
+# (mac_evidence: lift = in-window / out-of-window packet rate; hits = events with >= 1 packet).
+#
+# mac_verification (added 2026-11-18, 04_Implementation/validation/verify_device_macs.py):
+#   official DEVICE_IP from uci-plrg/pingpong execute_signature_generation.sh (commit f3430ec)
+#   -> MAC bound to that IP inside the dataset pcap (100% of frames in every case).
+#   verified_same_capture   official device-side IP for this pcap binds to this MAC
+#   verified_other_capture  official device-side IP for another capture of the same device
+#                           binds to this MAC (MACs are stable across sessions)
+#   unverified              official script gives only a phone-side IP for this device
+#
+# Device MACs and the full official evidence (with IPs) are kept in the git-ignored file
+# named by private_mappings; mac_official_evidence_public is the redacted copy.
+# mac_verified: true = accepted by the project owner (D14a, 2026-11-18). The 3 unverified
+# mappings keep mac_verified: false and are excluded from reported results (D14b).
+# ---------------------------------------------------------------------------------------
+captures:
+  - pcap: evaluation-datasets/local-phone/standalone/amazon-plug/wlan1/amazon-plug.wlan1.local.pcap
+    mac_verified: true
+    mac_verification: verified_same_capture
+    mac_official_evidence_public: "DEVICE_IP <IP> (script line 24)"
+    mac_evidence: "lift 43.1, hits 100/100; same MAC top-ranked in remote-phone"
+  - pcap: evaluation-datasets/local-phone/standalone/blossom-sprinkler/blossom-sprinkler-mode/wlan1/blossom-sprinkler-mode.wlan1.local.pcap
+    mac_verified: true
+    mac_verification: verified_same_capture
+    mac_official_evidence_public: "DEVICE SIDE DEVICE_IP <IP> (line 145; script notes no OFF device-side signature)"
+    mac_evidence: "lift 6.8 but hits only 52/100; odd-indexed events respond after ~17.7 s"
+  - pcap: evaluation-datasets/local-phone/standalone/blossom-sprinkler/blossom-sprinkler-quickrun/wlan1/blossom-sprinkler-quickrun.wlan1.local.pcap
+    mac_verified: true
+    mac_verification: verified_same_capture
+    mac_official_evidence_public: "DEVICE SIDE DEVICE_IP <IP> (line 99)"
+    mac_evidence: "lift 40.3, hits 99/100"
+  - pcap: evaluation-datasets/local-phone/standalone/dlink-plug/wlan1/dlink-plug.wlan1.local.pcap
+    mac_verified: true
+    mac_verification: verified_same_capture
+    mac_official_evidence_public: "DEVICE_IP <IP> (line 164; also remote 194, ifttt 211)"
+    mac_evidence: "lift 3.4, hits 100/100; top-ranked in remote-phone and ifttt"
+  - pcap: evaluation-datasets/local-phone/standalone/dlink-siren/wlan1/dlink-siren.wlan1.local.pcap
+    mac_verified: true
+    mac_verification: verified_other_capture
+    mac_official_evidence_public: "DEVICE SIDE DEVICE_IP <IP> in ifttt capture (line 251); local entry is phone side only"
+    mac_evidence: "lift 3.9, hits 100/100; top-ranked in ifttt"
+  - pcap: evaluation-datasets/local-phone/standalone/ecobee-thermostat/ecobee-thermostat-fan/wlan1/ecobee-thermostat-fan.wlan1.local.pcap
+    mac_verified: false
+    mac_verification: unverified
+    mac_official_evidence_public: "only 'Phone Signature' DEVICE_IP <IP> (line 289) = phone <MAC>"
+    mac_evidence: "lift 27.3, hits 100/100"
+  - pcap: evaluation-datasets/local-phone/standalone/ecobee-thermostat/ecobee-thermostat-hvac/wlan1/ecobee-thermostat-hvac.wlan1.local.pcap
+    mac_verified: false
+    mac_verification: unverified
+    mac_official_evidence_public: "only 'Phone Signature' DEVICE_IP <IP> (line 270) = phone <MAC>"
+    mac_evidence: "lift 31.1, hits 100/100"
+  - pcap: evaluation-datasets/local-phone/standalone/nest-thermostat/wlan1/nest-thermostat.wlan1.local.pcap
+    mac_verified: false
+    mac_verification: unverified
+    mac_official_evidence_public: "only PHONE SIDE DEVICE_IP <IP> (line 393)"
+    mac_evidence: "lift 11.1, hits 100/100"
+  - pcap: evaluation-datasets/local-phone/standalone/rachio-sprinkler/rachio-sprinkler-mode/wlan1/rachio-sprinkler-mode.wlan1.local.pcap
+    mac_verified: true
+    mac_verification: verified_same_capture
+    mac_official_evidence_public: "DEVICE_IP <IP> (line 469; also remote 487)"
+    mac_evidence: "lift 9.6, hits 100/100; top-ranked in remote-phone and ifttt"
+  - pcap: evaluation-datasets/local-phone/standalone/rachio-sprinkler/rachio-sprinkler-quickrun/wlan1/rachio-sprinkler-quickrun.wlan1.local.pcap
+    mac_verified: true
+    mac_verification: verified_same_capture
+    mac_official_evidence_public: "DEVICE_IP <IP> (line 413; also remote 431, ifttt <IP> 449)"
+    mac_evidence: "lift 19.9, hits 100/100"
+  - pcap: evaluation-datasets/local-phone/standalone/ring-alarm/wlan1/ring-alarm.wlan1.local.pcap
+    mac_verified: true
+    mac_verification: verified_same_capture
+    mac_official_evidence_public: "DEVICE_IP <IP> (line 507; also remote 525)"
+    mac_evidence: "lift 3.5 (rank 3 locally), hits 100/100; top-ranked in remote-phone"
+  - pcap: evaluation-datasets/local-phone/standalone/sengled-bulb/sengled-bulb-intensity/eth1/sengled-bulb-intensity.eth1.local.pcap
+    mac_verified: true
+    mac_verification: verified_same_capture
+    mac_official_evidence_public: "DEVICE_IP <IP> (line 614); also in shipped signature-generation log"
+    mac_evidence: "lift 5.4, hits 100/100 on wired eth1 capture"
+  - pcap: evaluation-datasets/local-phone/standalone/sengled-bulb/sengled-bulb-onoff/eth1/sengled-bulb-onoff.eth1.local.pcap
+    mac_verified: true
+    mac_verification: verified_same_capture
+    mac_official_evidence_public: "DEVICE_IP <IP> (line 579); also in shipped signature-generation log"
+    mac_evidence: "lift 6.0, hits 100/100 on wired eth1 capture"
+  - pcap: evaluation-datasets/local-phone/standalone/tplink-bulb/tplink-bulb-onoff/wlan1/tplink-bulb-onoff.wlan1.local.pcap
+    mac_verified: true
+    mac_verification: verified_other_capture
+    mac_official_evidence_public: "DEVICE_IP <IP> in ifttt capture (line 671); local entry uses phone IP (LAN signature)"
+    mac_evidence: "lift 2.3, hits 100/100; top-ranked in ifttt (color/intensity/onoff)"
+  - pcap: evaluation-datasets/local-phone/standalone/tplink-plug/wlan1/tplink-plug.wlan1.local.pcap
+    mac_verified: true
+    mac_verification: verified_same_capture
+    mac_official_evidence_public: "DEVICE_IP <IP> (line 768; also remote 801, ifttt 819, public <IP> 1025)"
+    mac_evidence: "lift 3.3, hits 100/100; top-ranked in remote-phone, ifttt, public-dataset"
+  - pcap: evaluation-datasets/local-phone/standalone/wemo-insight-plug/wlan1/wemo-insight-plug.wlan1.local.pcap
+    mac_verified: true
+    mac_verification: verified_other_capture
+    mac_official_evidence_public: "DEVICE_IP <IP> in ifttt capture (line 855); local entry uses phone IP (LAN signature)"
+    mac_evidence: "lift 75.2, hits 100/100; top-ranked in ifttt"
+  - pcap: evaluation-datasets/local-phone/standalone/wemo-plug/wlan1/wemo-plug.wlan1.local.pcap
+    mac_verified: true
+    mac_verification: verified_other_capture
+    mac_official_evidence_public: "DEVICE_IP <IP> in ifttt capture (line 892); local entry uses phone IP (LAN signature)"
+    mac_evidence: "lift 46.1, hits 100/100; top-ranked in ifttt"
+
+# Excluded local-phone standalone captures (reason):
+#   arlo-camera          official script: phone side only for local; candidate lift 1.4
+#   hue-bulb (eth1,wlan1) timestamps dated 2018-08-07, pcaps captured 2019-09-11 (0/100 events
+#                        inside capture). Official device-side IP maps to a single MAC, but the
+#                        timestamp mismatch is unresolved.
+#   kwikset-doorlock     official script: phone side only; no event-correlated device host
+#   roomba-vacuum-robot  official script: phone IP only; ambiguous candidate
+#   st-plug              official script: phone side only
+#   tplink-bulb-color / -intensity   official script: "No signature found" for local; device
+#                        MAC verified via ifttt but absent from top local
+#                        candidates -> needs inspection before inclusion
+#   sengled-bulb wlan1   official script uses phone IP for wlan1; device traffic is on eth1

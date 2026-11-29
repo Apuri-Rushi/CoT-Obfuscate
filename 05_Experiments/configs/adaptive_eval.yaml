@@ -1,0 +1,55 @@
+# Milestone 4: adaptive attackers, multi-seed transformations, activity-aware dummies (D34-D40).
+# 2026-11-26. Fixed hyperparameters (rf_baseline.yaml, cnn_baseline.yaml); no search.
+
+base_conditions: 05_Experiments/configs/obfuscation_eval.yaml   # condition definitions + simulator (M3)
+cnn_config: 05_Experiments/configs/cnn_baseline.yaml
+rf_config: 05_Experiments/configs/rf_baseline.yaml
+
+seeds:
+  transform: [1101, 1102, 1103, 1104, 1105]   # T0..T4 (D35); keyed per (seed, role, capture, mechanism)
+  model_fixed: 42                              # Design T: model seed fixed
+  model: [42, 43, 44, 45, 46]                  # Design M: model seeds at T0
+
+designs:
+  T: [pad_uniform_medium, pad_block_medium, jitter_medium, dummy_medium,
+      combined_medium_uniform, combined_medium_block, dummy_activity, combined_activity,
+      dummy_low, dummy_high]                   # 5 transformation seeds x model seed 42
+  M: [original, dummy_medium, combined_medium_uniform, combined_medium_block]   # T0 x 5 model seeds
+# 'original' is the identity transform: transformation seeds cannot change it, so it is run under
+# Design M only (and must reproduce every Milestone 2 test metric exactly).
+
+activity:                                      # D36 / D37
+  grid:                                        # 8 settings; k fixed
+    lambda_max: [0.5, 1.0]
+    lambda_min: [0.0, 0.05]
+    window_s: [10.0, 60.0]
+    k_packets: 5
+  reference: dummy_medium                      # constant-rate reference for the overhead budget
+  budget_fraction: 0.5                         # eligible: pooled val-window byte overhead <= 0.5 x reference
+  selection_transform_seed: 1101               # T0
+  selection_model_seed: 42
+  combined_with:                               # combined_activity = selected scheduler + medium padding/jitter
+    padding: {policy: uniform, max_bytes: 128}
+    jitter: {max_delay_s: 0.010}
+
+modes:
+  within_session:
+    processed_dir: 02_Datasets/processed/pingpong_m1
+  remote_holdout:
+    processed_dir: 02_Datasets/processed/pingpong_m1_remote_holdout
+window_kinds: [event, background]
+exclude_empty_windows: true
+
+frozen:                                        # non-adaptive reference on every transformation seed
+  rf_results: 05_Experiments/results/rf_baseline/20261118_m1_rf
+  rf_checkpoints: 05_Experiments/checkpoints/rf_baseline/20261118_m1_rf
+  cnn_results: 05_Experiments/results/cnn_baseline/20261119_m2_cnn
+  cnn_checkpoints: 05_Experiments/checkpoints/cnn_baseline/20261119_m2_cnn
+  cnn_seeds: [42, 43, 44, 45, 46]
+
+storage:                                       # D39: everything below is git-ignored
+  results_root: 05_Experiments/results/adaptive_obfuscation
+  checkpoints_root: 05_Experiments/checkpoints/adaptive_obfuscation
+  save_cnn_checkpoints: true
+  save_rf_models: false                        # regenerable (fixed seed); predictions/metrics stored
+  save_transformed_windows: false              # regenerable; SHA-256 of the arrays recorded

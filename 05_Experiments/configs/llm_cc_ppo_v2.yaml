@@ -1,0 +1,48 @@
+# LLM-CC-PPO v2 (Stages 1-2): grounded / validated TinyLlama context, representation and E7 evaluation.
+# No traffic data are loaded in Stages 1-2. PPO settings (Stage 3+) will be added to the pre-registration before
+# any training. Historical CC-PPO configs and results are unchanged.
+experiment_family: llm_cc_ppo_v2
+preregistration: 07_Documentation/llm_cc_ppo_v2_preregistration.md
+results_root: 05_Experiments/results/llm_cc_ppo_v2
+stage0_run: 20261127_cc_stage0               # CC-PPO Stage 0: archived E1 context (cc_context_v2.json) + b_ref
+archived_context: cc_context_v2.json
+llm_base_config: 05_Experiments/configs/llm_context.yaml   # TinyLlama file, SHA-256, n_ctx 512, n_threads 4, n_batch 512
+tinyllama_file: 03_Models/TinyLlama/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf
+encoder_model_dir: 03_Models/SentenceBERT/all-MiniLM-L6-v2
+encoder_revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+
+pilot:
+  seeds: [100, 101, 102]          # development seeds, training profiles only; never used for any metric
+
+grounded:                         # E3 / E4 generation (offline, cached)
+  temperature: 0.7                # same sampling as E1 (CC-PPO v2 context) so that the paraphrase protocol matches
+  top_k: 40
+  max_tokens: 64
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+  train_seeds: [0, 1, 2, 3, 4]    # PPO training augmentation (as E1)
+  eval_seed: 5                    # PPO evaluation context (as E1)
+  heldout_metric_seeds: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14]   # 9 profiles x 10 = 90 held-out items per arm
+  # greedy (temperature 0, top_k 1) output is also generated and validated for every profile (reported separately)
+
+old_prompt:                       # E1 protocol (build_cc_context.py SYSTEM prompt and settings, unchanged)
+  temperature: 0.7
+  top_k: 40
+  max_tokens: 128
+  seeds: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14]   # seed 5 must reproduce the archive; 6-14 extend the held-out metric
+
+extract:                          # E7 (greedy)
+  max_tokens: 32
+
+e7:
+  benchmark: 05_Experiments/configs/llm_cc_ppo_v2/e7_benchmark.yaml
+
+labels:                           # author annotations, written before the validator results are viewed
+  archived: 05_Experiments/configs/llm_cc_ppo_v2/labels_archived_v2.yaml   # 54 CC-PPO v2 outputs
+  grounded: 05_Experiments/configs/llm_cc_ppo_v2/labels_grounded.yaml      # greedy + sampled seeds 0-5, 9 profiles
+
+gates:                            # from the approved Stage 0 audit (§6); s2_accepted_rate_min added before any result
+  s1_recall_min: 0.9              # corruption suite, every type
+  s1_false_rejection_max: 0.1     # valid variants AND author-labelled error-free real grounded outputs
+  s2_identification_min: 0.9      # E4 held-out-seed nearest-centroid identification (90 items)
+  s2_accepted_rate_min: 0.5       # E4 must not be dominated by the template fallback
+  e7_wrong_accept_max: 0.05       # E7 LLM + validator: accepted with a wrong configuration / all statements

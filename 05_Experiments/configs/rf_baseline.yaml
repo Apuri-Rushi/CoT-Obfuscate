@@ -1,0 +1,36 @@
+# Random Forest device-identification baseline (decision D21), 2026-11-18.
+# Hyperparameters are FIXED in advance (scikit-learn defaults except n_estimators and
+# class_weight). They are not tuned on any split; the validation split is reported only.
+
+seed: 42
+
+model:
+  n_estimators: 500            # larger than the default 100 to reduce run-to-run variance
+  max_features: sqrt           # scikit-learn default
+  max_depth: null              # default
+  min_samples_leaf: 1          # default
+  bootstrap: true              # default
+  class_weight: balanced       # blossom, rachio and sengled have 2 captures -> 2x windows
+  n_jobs: -1                   # does not affect results for a fixed random_state
+
+data:
+  feature_set: summary_39      # traffic.feature_extractor.SUMMARY_FEATURE_NAMES only
+  exclude_empty_windows: true  # zero-packet windows carry no device information; counted
+  window_kinds: [event, background]   # one model per kind, reported separately
+
+modes:
+  within_session:
+    processed_dir: 02_Datasets/processed/pingpong_m1
+    description: >-
+      Within-session evaluation: train/val/test are time-blocked parts of the SAME capture
+      session of each device. Does not measure generalisation to unseen sessions.
+  remote_holdout:
+    processed_dir: 02_Datasets/processed/pingpong_m1_remote_holdout
+    description: >-
+      Held-out remote-phone evaluation: train on local-phone captures (Nov 2018 - Apr 2019),
+      test on remote-phone captures (Dec 2019) of the device identities present in both.
+      The test changes recording session, time period and triggering method at once.
+
+output:
+  results_root: 05_Experiments/results/rf_baseline
+  checkpoints_root: 05_Experiments/checkpoints/rf_baseline

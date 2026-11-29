@@ -1,0 +1,53 @@
+# 1D-CNN device-identification baseline (Milestone 2), 2026-11-19.
+# Decisions: approved CNN audit (CPU PyTorch; local-only holdout validation with retraining;
+# five fixed seeds; normalisation fitted inside the pipeline on training rows only).
+# Hyperparameters are FIXED in advance. No hyperparameter search; the validation split is used
+# only for early stopping (within-session) / epoch-count selection (remote holdout).
+
+seeds: [42, 43, 44, 45, 46]
+
+model:
+  in_channels: 4               # log1p(iat_ms), size/1514, direction, mask
+  channels: [32, 64, 64]
+  kernels: [5, 5, 3]
+  hidden: 64
+  dropout: 0.3
+
+training:
+  optimizer: adam
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  batch_size: 64
+  max_epochs: 200
+  early_stopping_metric: macro_f1   # on the validation part; ties keep the earlier epoch
+  patience: 20
+  class_weight: balanced            # same rule as the RF (n / (k * count_c))
+  torch_num_threads: 1              # fixed for determinism
+  deterministic_algorithms: true
+
+data:
+  exclude_empty_windows: true       # identical to the RF protocol
+  window_kinds: [event, background]
+
+modes:
+  within_session:
+    processed_dir: 02_Datasets/processed/pingpong_m1
+    description: >-
+      Within-session evaluation: frozen temporal-blocked train/val/test of the SAME capture
+      session per device. Early stopping on val; test evaluated once. Does not measure
+      generalisation to unseen sessions.
+  remote_holdout:
+    processed_dir: 02_Datasets/processed/pingpong_m1_remote_holdout
+    description: >-
+      Held-out remote-phone evaluation on the 5 shared device identities. Stage 1: early
+      stopping on a local-only validation part (event order within each local capture) selects
+      the epoch count. Stage 2: retrain on all eligible local rows for that many epochs; remote
+      test evaluated once. The test changes recording session, time period and triggering
+      method at once.
+    holdout_validation:
+      fractions: [0.6, 0.2, 0.2]    # same rule as the frozen within-session split
+      guard_events: 1               # 'train' part -> stage-1 training, 'val' part -> selection
+
+output:
+  results_root: 05_Experiments/results/cnn_baseline
+  checkpoints_root: 05_Experiments/checkpoints/cnn_baseline

@@ -1,0 +1,535 @@
+{
+ "description": "Redacted public summary of device-MAC verification. Full evidence (MAC/IP bindings) is private under the PingPong data-sharing agreement and reproducible with verify_device_macs.py.",
+ "official_source": {
+  "repo": "https://github.com/uci-plrg/pingpong",
+  "file": "Code/Projects/PacketLevelSignatureExtractor/execute_signature_generation.sh",
+  "sha256": "ff3f56cb7c8ba6738ae39eb3afc778c7b46963c5330da33bb55ad5b38ff32fe5"
+ },
+ "official_commit": "f3430ec011f8402654866dcf32552c6713ec953d",
+ "method": "official device-side DEVICE_IP for a pcap -> MAC carrying that IP inside the same pcap; binding_share = fraction of frames with that IP using the single bound MAC",
+ "counts": {
+  "captures": 23,
+  "accepted": 20,
+  "by_status": {
+   "unverified": 3,
+   "verified_other_capture": 4,
+   "verified_same_capture": 16
+  }
+ },
+ "captures": [
+  {
+   "capture_id": "local-phone/standalone/amazon-plug/amazon-plug.wlan1.local",
+   "device": "amazon-plug",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 24,
+     "side_annotation": "DEVICE SIGNATURE",
+     "evidence_capture": "local-phone/standalone/amazon-plug/amazon-plug.wlan1.local",
+     "binding_frames": 10276,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": []
+  },
+  {
+   "capture_id": "local-phone/standalone/blossom-sprinkler/blossom-sprinkler-mode/blossom-sprinkler-mode.wlan1.local",
+   "device": "blossom-sprinkler",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 145,
+     "side_annotation": "DEVICE SIDE",
+     "evidence_capture": "local-phone/standalone/blossom-sprinkler/blossom-sprinkler-mode/blossom-sprinkler-mode.wlan1.local",
+     "binding_frames": 5832,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": [
+    {
+     "script_line": 131,
+     "side_annotation": "PHONE SIDE"
+    }
+   ]
+  },
+  {
+   "capture_id": "local-phone/standalone/blossom-sprinkler/blossom-sprinkler-quickrun/blossom-sprinkler-quickrun.wlan1.local",
+   "device": "blossom-sprinkler",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 99,
+     "side_annotation": null,
+     "evidence_capture": "local-phone/standalone/blossom-sprinkler/blossom-sprinkler-quickrun/blossom-sprinkler-quickrun.wlan1.local",
+     "binding_frames": 3487,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": [
+    {
+     "script_line": 112,
+     "side_annotation": "PHONE SIDE"
+    }
+   ]
+  },
+  {
+   "capture_id": "local-phone/standalone/dlink-plug/dlink-plug.wlan1.local",
+   "device": "dlink-plug",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 164,
+     "side_annotation": null,
+     "evidence_capture": "local-phone/standalone/dlink-plug/dlink-plug.wlan1.local",
+     "binding_frames": 15975,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": [
+    {
+     "script_line": 177,
+     "side_annotation": "PHONE SIDE"
+    }
+   ]
+  },
+  {
+   "capture_id": "local-phone/standalone/dlink-siren/dlink-siren.wlan1.local",
+   "device": "dlink-siren",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_other_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 251,
+     "side_annotation": "DEVICE SIDE",
+     "evidence_capture": "ifttt/standalone/dlink-siren/dlink-siren.wlan1.ifttt",
+     "binding_frames": 10402,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": [
+    {
+     "script_line": 232,
+     "side_annotation": "PHONE SIDE"
+    }
+   ]
+  },
+  {
+   "capture_id": "local-phone/standalone/ecobee-thermostat/ecobee-thermostat-fan/ecobee-thermostat-fan.wlan1.local",
+   "device": "ecobee-thermostat",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml"
+   ],
+   "accepted_mac_verified": false,
+   "verification_status": "unverified",
+   "official_device_side_evidence": [],
+   "phone_side_only_rows": [
+    {
+     "script_line": 289,
+     "side_annotation": "PHONE SIGNATURE"
+    }
+   ]
+  },
+  {
+   "capture_id": "local-phone/standalone/ecobee-thermostat/ecobee-thermostat-hvac/ecobee-thermostat-hvac.wlan1.local",
+   "device": "ecobee-thermostat",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml"
+   ],
+   "accepted_mac_verified": false,
+   "verification_status": "unverified",
+   "official_device_side_evidence": [],
+   "phone_side_only_rows": [
+    {
+     "script_line": 270,
+     "side_annotation": "PHONE SIGNATURE"
+    }
+   ]
+  },
+  {
+   "capture_id": "local-phone/standalone/nest-thermostat/nest-thermostat.wlan1.local",
+   "device": "nest-thermostat",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml"
+   ],
+   "accepted_mac_verified": false,
+   "verification_status": "unverified",
+   "official_device_side_evidence": [],
+   "phone_side_only_rows": [
+    {
+     "script_line": 393,
+     "side_annotation": "PHONE SIDE"
+    }
+   ]
+  },
+  {
+   "capture_id": "local-phone/standalone/rachio-sprinkler/rachio-sprinkler-mode/rachio-sprinkler-mode.wlan1.local",
+   "device": "rachio-sprinkler",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 469,
+     "side_annotation": "DEVICE SIGNATURE",
+     "evidence_capture": "local-phone/standalone/rachio-sprinkler/rachio-sprinkler-mode/rachio-sprinkler-mode.wlan1.local",
+     "binding_frames": 1016,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": []
+  },
+  {
+   "capture_id": "local-phone/standalone/rachio-sprinkler/rachio-sprinkler-quickrun/rachio-sprinkler-quickrun.wlan1.local",
+   "device": "rachio-sprinkler",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 413,
+     "side_annotation": "DEVICE SIGNATURE",
+     "evidence_capture": "local-phone/standalone/rachio-sprinkler/rachio-sprinkler-quickrun/rachio-sprinkler-quickrun.wlan1.local",
+     "binding_frames": 1477,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": []
+  },
+  {
+   "capture_id": "local-phone/standalone/ring-alarm/ring-alarm.wlan1.local",
+   "device": "ring-alarm",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 507,
+     "side_annotation": "DEVICE SIGNATURE",
+     "evidence_capture": "local-phone/standalone/ring-alarm/ring-alarm.wlan1.local",
+     "binding_frames": 19066,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": []
+  },
+  {
+   "capture_id": "local-phone/standalone/sengled-bulb/sengled-bulb-intensity/sengled-bulb-intensity.eth1.local",
+   "device": "sengled-bulb",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 614,
+     "side_annotation": "DEVICE SIGNATURE",
+     "evidence_capture": "local-phone/standalone/sengled-bulb/sengled-bulb-intensity/sengled-bulb-intensity.eth1.local",
+     "binding_frames": 2340,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": []
+  },
+  {
+   "capture_id": "local-phone/standalone/sengled-bulb/sengled-bulb-onoff/sengled-bulb-onoff.eth1.local",
+   "device": "sengled-bulb",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 579,
+     "side_annotation": "DEVICE SIGNATURE",
+     "evidence_capture": "local-phone/standalone/sengled-bulb/sengled-bulb-onoff/sengled-bulb-onoff.eth1.local",
+     "binding_frames": 2442,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": []
+  },
+  {
+   "capture_id": "local-phone/standalone/tplink-bulb/tplink-bulb-onoff/tplink-bulb-onoff.wlan1.local",
+   "device": "tplink-bulb",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_other_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 671,
+     "side_annotation": null,
+     "evidence_capture": "ifttt/standalone/tplink-bulb/tplink-bulb-onoff/tplink-bulb-onoff.wlan1.ifttt",
+     "binding_frames": 691,
+     "binding_share": 1.0
+    },
+    {
+     "script_line": 709,
+     "side_annotation": null,
+     "evidence_capture": "ifttt/standalone/tplink-bulb/tplink-bulb-color/tplink-bulb-color.wlan1.ifttt",
+     "binding_frames": 695,
+     "binding_share": 1.0
+    },
+    {
+     "script_line": 747,
+     "side_annotation": null,
+     "evidence_capture": "ifttt/standalone/tplink-bulb/tplink-bulb-intensity/tplink-bulb-intensity.wlan1.ifttt",
+     "binding_frames": 6383,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": [
+    {
+     "script_line": 654,
+     "side_annotation": null
+    }
+   ]
+  },
+  {
+   "capture_id": "local-phone/standalone/tplink-plug/tplink-plug.wlan1.local",
+   "device": "tplink-plug",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 768,
+     "side_annotation": null,
+     "evidence_capture": "local-phone/standalone/tplink-plug/tplink-plug.wlan1.local",
+     "binding_frames": 23934,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": []
+  },
+  {
+   "capture_id": "local-phone/standalone/wemo-insight-plug/wemo-insight-plug.wlan1.local",
+   "device": "wemo-insight-plug",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_other_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 855,
+     "side_annotation": null,
+     "evidence_capture": "ifttt/standalone/wemo-insight-plug/wemo-insight-plug.wlan1.ifttt",
+     "binding_frames": 12111,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": [
+    {
+     "script_line": 838,
+     "side_annotation": null
+    }
+   ]
+  },
+  {
+   "capture_id": "local-phone/standalone/wemo-plug/wemo-plug.wlan1.local",
+   "device": "wemo-plug",
+   "scenario": "local-phone",
+   "used_in_configs": [
+    "traffic_config.yaml",
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_other_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 892,
+     "side_annotation": null,
+     "evidence_capture": "ifttt/standalone/wemo-plug/wemo-plug.wlan1.ifttt",
+     "binding_frames": 11700,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": [
+    {
+     "script_line": 875,
+     "side_annotation": null
+    }
+   ]
+  },
+  {
+   "capture_id": "remote-phone/standalone/amazon-plug/amazon-plug.wlan1.remote",
+   "device": "amazon-plug",
+   "scenario": "remote-phone",
+   "used_in_configs": [
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 42,
+     "side_annotation": "DEVICE SIGNATURE",
+     "evidence_capture": "remote-phone/standalone/amazon-plug/amazon-plug.wlan1.remote",
+     "binding_frames": 10282,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": []
+  },
+  {
+   "capture_id": "remote-phone/standalone/dlink-plug/dlink-plug.wlan1.remote",
+   "device": "dlink-plug",
+   "scenario": "remote-phone",
+   "used_in_configs": [
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 194,
+     "side_annotation": null,
+     "evidence_capture": "remote-phone/standalone/dlink-plug/dlink-plug.wlan1.remote",
+     "binding_frames": 14847,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": []
+  },
+  {
+   "capture_id": "remote-phone/standalone/rachio-sprinkler/rachio-sprinkler-mode/rachio-sprinkler-mode.wlan1.remote",
+   "device": "rachio-sprinkler",
+   "scenario": "remote-phone",
+   "used_in_configs": [
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 487,
+     "side_annotation": "DEVICE SIGNATURE",
+     "evidence_capture": "remote-phone/standalone/rachio-sprinkler/rachio-sprinkler-mode/rachio-sprinkler-mode.wlan1.remote",
+     "binding_frames": 946,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": []
+  },
+  {
+   "capture_id": "remote-phone/standalone/rachio-sprinkler/rachio-sprinkler-quickrun/rachio-sprinkler-quickrun.wlan1.remote",
+   "device": "rachio-sprinkler",
+   "scenario": "remote-phone",
+   "used_in_configs": [
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 431,
+     "side_annotation": "DEVICE SIGNATURE",
+     "evidence_capture": "remote-phone/standalone/rachio-sprinkler/rachio-sprinkler-quickrun/rachio-sprinkler-quickrun.wlan1.remote",
+     "binding_frames": 1482,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": []
+  },
+  {
+   "capture_id": "remote-phone/standalone/ring-alarm/ring-alarm.wlan1.remote",
+   "device": "ring-alarm",
+   "scenario": "remote-phone",
+   "used_in_configs": [
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 525,
+     "side_annotation": "DEVICE SIGNATURE",
+     "evidence_capture": "remote-phone/standalone/ring-alarm/ring-alarm.wlan1.remote",
+     "binding_frames": 19311,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": []
+  },
+  {
+   "capture_id": "remote-phone/standalone/tplink-plug/tplink-plug.wlan1.remote",
+   "device": "tplink-plug",
+   "scenario": "remote-phone",
+   "used_in_configs": [
+    "traffic_config_remote_holdout.yaml"
+   ],
+   "accepted_mac_verified": true,
+   "verification_status": "verified_same_capture",
+   "official_device_side_evidence": [
+    {
+     "script_line": 801,
+     "side_annotation": null,
+     "evidence_capture": "remote-phone/standalone/tplink-plug/tplink-plug.wlan1.remote",
+     "binding_frames": 11578,
+     "binding_share": 1.0
+    }
+   ],
+   "phone_side_only_rows": []
+  }
+ ]
+}

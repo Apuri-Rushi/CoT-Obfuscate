@@ -1,0 +1,61 @@
+# Python 3.10.11. Pinned versions as installed in .venv on 2026-11-18.
+# Milestone 1 (traffic pipeline) only. LLM / RL dependencies are intentionally absent.
+numpy==2.2.6
+PyYAML==6.0.3
+tzdata==2026.3          # IANA tz database for zoneinfo on Windows (America/Los_Angeles)
+pytest==9.2.0
+# Attacker baseline (added 2026-11-18)
+scikit-learn==1.7.2
+scipy==1.15.3           # scikit-learn dependency
+joblib==1.6.0           # scikit-learn dependency; model persistence
+threadpoolctl==3.8.0    # scikit-learn dependency
+# 1D-CNN attacker (added 2026-11-19). CPU-only build; install with
+#   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+torch==2.5.1+cpu
+filelock==4.1.0         # torch dependency
+fsspec==2026.9.0        # torch dependency
+Jinja2==3.1.3           # torch dependency
+MarkupSafe==3.0.3       # torch dependency
+mpmath==1.3.0           # torch dependency
+networkx==3.4.2         # torch dependency
+sympy==1.13.1           # torch dependency
+# Plots for Milestone 4 reports (added 2026-11-26, approved)
+matplotlib==3.10.0
+contourpy==1.3.2        # matplotlib dependency
+cycler==0.12.1          # matplotlib dependency
+fonttools==4.65.0       # matplotlib dependency
+kiwisolver==1.5.1       # matplotlib dependency
+pillow==12.3.0          # matplotlib dependency
+pyparsing==3.3.3        # matplotlib dependency
+python-dateutil==3.0.0  # matplotlib dependency
+six==1.17.0             # python-dateutil dependency
+packaging==26.3         # matplotlib / pytest dependency
+# Milestone 5 RL environment (added 2026-11-26, approved; resolved with torch held at 2.5.1 --
+# stable-baselines3 >= 2.9 requires torch >= 2.8 and was therefore not used)
+gymnasium==1.2.3
+stable-baselines3==2.8.0
+Farama-Notifications==0.0.6   # gymnasium dependency
+cloudpickle==3.1.3            # gymnasium / stable-baselines3 dependency (already installed)
+typing_extensions==4.16.0     # gymnasium dependency (already installed)
+pandas==2.3.3                 # stable-baselines3 dependency
+pytz==2026.6                  # pandas dependency
+# Milestone 6 LLM context pipeline (added 2026-11-27, D49). Installed with every existing package pinned
+# (nothing upgraded). llama-cpp-python: prebuilt CPU wheel; 0.3.38 fails with an illegal-instruction error on
+# this AVX2-only CPU, 0.3.2 works:
+#   pip install llama-cpp-python==0.3.2 --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+llama_cpp_python==0.3.2
+diskcache==5.6.3              # llama-cpp-python dependency
+sentence-transformers==3.3.1
+transformers==4.57.6          # sentence-transformers dependency
+tokenizers==0.22.2            # transformers dependency
+safetensors==0.8.0            # transformers dependency
+huggingface_hub==0.36.2       # model download (pinned revisions in llm_context.yaml)
+regex==2026.9.29              # transformers dependency
+requests==2.34.2              # huggingface_hub dependency
+certifi==2026.11.20           # requests dependency
+charset-normalizer==3.5.3     # requests dependency
+idna==3.20                    # requests dependency
+urllib3==2.8.0                # requests dependency
+tqdm==4.70.1                  # transformers dependency
+# CC-PPO (added 2026-11-27, approved; dry run: no other package changed)
+sb3-contrib==2.8.0            # MaskablePPO

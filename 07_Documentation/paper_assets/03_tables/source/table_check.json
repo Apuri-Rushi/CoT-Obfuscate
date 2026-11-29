@@ -1,0 +1,42 @@
+{
+ "1": {
+  "rows": 4,
+  "expected_rows": 4,
+  "mismatches": [],
+  "ok": true
+ },
+ "2": {
+  "rows": 5,
+  "expected_rows": 5,
+  "mismatches": [],
+  "ok": true
+ },
+ "3": {
+  "rows": 10,
+  "expected_rows": 10,
+  "mismatches": [],
+  "ok": true
+ },
+ "4": {
+  "rows": 1,
+  "expected_rows": 1,
+  "mismatches": [],
+  "ok": true
+ },
+ "5": {
+  "rows": 9,
+  "expected_rows": 9,
+  "mismatches": [],
+  "ok": true
+ },
+ "6": {
+  "rows": 6,
+  "expected_rows": 6,
+  "mismatches": [],
+  "ok": true
+ },
+ "7": {
+  "ok": true,
+  "note": "qualitative hypothesis outcomes; source 05_evidence/hypothesis_outcomes.md"
+ }
+}

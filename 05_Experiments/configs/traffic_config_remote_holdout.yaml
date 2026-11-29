@@ -1,0 +1,143 @@
+# CoT-Obfuscate — held-out remote-phone evaluation dataset (evaluation mode B, D21).
+# GENERATED 2026-11-18 from traffic_config.yaml (14 accepted local-phone mappings) plus the
+# 6 remote-phone standalone captures whose official DEVICE_IP binds to the same MAC.
+# All window/packet/feature/simulator settings are copied unchanged from traffic_config.yaml;
+# tests/test_rf_baseline.py checks that they stay identical.
+# Split: every local-phone window -> train, every remote-phone window -> test. There is no
+# validation split: the Random Forest uses fixed, pre-declared hyperparameters (no tuning).
+# Unverified local captures (ecobee x2, nest) are not included.
+# Device MACs live in the git-ignored private mapping file (private_mappings); this
+# public file holds capture lists, verification status and redacted evidence only.
+
+seed: 42
+dataset:
+  name: pingpong
+  root: 02_Datasets/raw/PingPong
+  timezone: America/Los_Angeles
+  hash_raw_files: true
+output_dir: 02_Datasets/processed/pingpong_m1_remote_holdout
+private_mappings: 05_Experiments/configs/private/device_mappings.yaml
+packets:
+  size_field: frame_len
+  include_non_ip: false
+  exclude_lan_peers: false
+windows:
+  pre_event_s: 1.0
+  post_event_s: 30.0
+  background_windows: true
+features:
+  sequence_length: 256
+simulator:
+  max_packet_size: 1514
+split:
+  strategy: by_scenario
+  fractions:
+  - 0.6
+  - 0.2
+  - 0.2
+  guard_events: 1
+  by_scenario:
+    local-phone: train
+    remote-phone: test
+
+captures:
+- pcap: evaluation-datasets/local-phone/standalone/amazon-plug/wlan1/amazon-plug.wlan1.local.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (script line 24)
+  mac_evidence: lift 43.1, hits 100/100; same MAC top-ranked in remote-phone
+- pcap: evaluation-datasets/local-phone/standalone/blossom-sprinkler/blossom-sprinkler-mode/wlan1/blossom-sprinkler-mode.wlan1.local.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE SIDE DEVICE_IP <IP> (line 145; script notes no OFF device-side signature)
+  mac_evidence: lift 6.8 but hits only 52/100; odd-indexed events respond after ~17.7 s
+- pcap: evaluation-datasets/local-phone/standalone/blossom-sprinkler/blossom-sprinkler-quickrun/wlan1/blossom-sprinkler-quickrun.wlan1.local.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE SIDE DEVICE_IP <IP> (line 99)
+  mac_evidence: lift 40.3, hits 99/100
+- pcap: evaluation-datasets/local-phone/standalone/dlink-plug/wlan1/dlink-plug.wlan1.local.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (line 164; also remote 194, ifttt 211)
+  mac_evidence: lift 3.4, hits 100/100; top-ranked in remote-phone and ifttt
+- pcap: evaluation-datasets/local-phone/standalone/dlink-siren/wlan1/dlink-siren.wlan1.local.pcap
+  mac_verified: true
+  mac_verification: verified_other_capture
+  mac_official_evidence_public: DEVICE SIDE DEVICE_IP <IP> in ifttt capture (line 251); local entry is phone side only
+  mac_evidence: lift 3.9, hits 100/100; top-ranked in ifttt
+- pcap: evaluation-datasets/local-phone/standalone/rachio-sprinkler/rachio-sprinkler-mode/wlan1/rachio-sprinkler-mode.wlan1.local.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (line 469; also remote 487)
+  mac_evidence: lift 9.6, hits 100/100; top-ranked in remote-phone and ifttt
+- pcap: evaluation-datasets/local-phone/standalone/rachio-sprinkler/rachio-sprinkler-quickrun/wlan1/rachio-sprinkler-quickrun.wlan1.local.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (line 413; also remote 431, ifttt <IP> 449)
+  mac_evidence: lift 19.9, hits 100/100
+- pcap: evaluation-datasets/local-phone/standalone/ring-alarm/wlan1/ring-alarm.wlan1.local.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (line 507; also remote 525)
+  mac_evidence: lift 3.5 (rank 3 locally), hits 100/100; top-ranked in remote-phone
+- pcap: evaluation-datasets/local-phone/standalone/sengled-bulb/sengled-bulb-intensity/eth1/sengled-bulb-intensity.eth1.local.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (line 614); also in shipped signature-generation log
+  mac_evidence: lift 5.4, hits 100/100 on wired eth1 capture
+- pcap: evaluation-datasets/local-phone/standalone/sengled-bulb/sengled-bulb-onoff/eth1/sengled-bulb-onoff.eth1.local.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (line 579); also in shipped signature-generation log
+  mac_evidence: lift 6.0, hits 100/100 on wired eth1 capture
+- pcap: evaluation-datasets/local-phone/standalone/tplink-bulb/tplink-bulb-onoff/wlan1/tplink-bulb-onoff.wlan1.local.pcap
+  mac_verified: true
+  mac_verification: verified_other_capture
+  mac_official_evidence_public: DEVICE_IP <IP> in ifttt capture (line 671); local entry uses phone IP (LAN signature)
+  mac_evidence: lift 2.3, hits 100/100; top-ranked in ifttt (color/intensity/onoff)
+- pcap: evaluation-datasets/local-phone/standalone/tplink-plug/wlan1/tplink-plug.wlan1.local.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (line 768; also remote 801, ifttt 819, public <IP> 1025)
+  mac_evidence: lift 3.3, hits 100/100; top-ranked in remote-phone, ifttt, public-dataset
+- pcap: evaluation-datasets/local-phone/standalone/wemo-insight-plug/wlan1/wemo-insight-plug.wlan1.local.pcap
+  mac_verified: true
+  mac_verification: verified_other_capture
+  mac_official_evidence_public: DEVICE_IP <IP> in ifttt capture (line 855); local entry uses phone IP (LAN signature)
+  mac_evidence: lift 75.2, hits 100/100; top-ranked in ifttt
+- pcap: evaluation-datasets/local-phone/standalone/wemo-plug/wlan1/wemo-plug.wlan1.local.pcap
+  mac_verified: true
+  mac_verification: verified_other_capture
+  mac_official_evidence_public: DEVICE_IP <IP> in ifttt capture (line 892); local entry uses phone IP (LAN signature)
+  mac_evidence: lift 46.1, hits 100/100; top-ranked in ifttt
+- pcap: evaluation-datasets/remote-phone/standalone/amazon-plug/wlan1/amazon-plug.wlan1.remote.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (script line 42)
+  mac_evidence: same MAC as the verified local-phone capture of this device
+- pcap: evaluation-datasets/remote-phone/standalone/dlink-plug/wlan1/dlink-plug.wlan1.remote.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (script line 194)
+  mac_evidence: same MAC as the verified local-phone capture of this device
+- pcap: evaluation-datasets/remote-phone/standalone/rachio-sprinkler/rachio-sprinkler-mode/wlan1/rachio-sprinkler-mode.wlan1.remote.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (script line 487)
+  mac_evidence: same MAC as the verified local-phone capture of this device
+- pcap: evaluation-datasets/remote-phone/standalone/rachio-sprinkler/rachio-sprinkler-quickrun/wlan1/rachio-sprinkler-quickrun.wlan1.remote.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (script line 431)
+  mac_evidence: same MAC as the verified local-phone capture of this device
+- pcap: evaluation-datasets/remote-phone/standalone/ring-alarm/wlan1/ring-alarm.wlan1.remote.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (script line 525)
+  mac_evidence: same MAC as the verified local-phone capture of this device
+- pcap: evaluation-datasets/remote-phone/standalone/tplink-plug/wlan1/tplink-plug.wlan1.remote.pcap
+  mac_verified: true
+  mac_verification: verified_same_capture
+  mac_official_evidence_public: DEVICE_IP <IP> (script line 801)
+  mac_evidence: same MAC as the verified local-phone capture of this device

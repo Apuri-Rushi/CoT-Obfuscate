@@ -1,0 +1,189 @@
+{
+ "fig2_baselines": [
+  {
+   "mode": "within_session",
+   "kind": "event",
+   "rf_macro_f1": 0.9671962024903202,
+   "cnn_mean": 0.9435862518590064,
+   "cnn_std": 0.015439808021390063,
+   "n": 278,
+   "sources": [
+    "rf_baseline/20261118_m1_rf/within_session__event.json",
+    "cnn_baseline/20261119_m2_cnn/within_session__summary.json"
+   ]
+  },
+  {
+   "mode": "within_session",
+   "kind": "background",
+   "rf_macro_f1": 0.9109166599542153,
+   "cnn_mean": 0.8869171633863211,
+   "cnn_std": 0.0063899612328602905,
+   "n": 214,
+   "sources": [
+    "rf_baseline/20261118_m1_rf/within_session__background.json",
+    "cnn_baseline/20261119_m2_cnn/within_session__summary.json"
+   ]
+  },
+  {
+   "mode": "remote_holdout",
+   "kind": "event",
+   "rf_macro_f1": 1.0,
+   "cnn_mean": 0.9351948590699445,
+   "cnn_std": 0.06983469167773308,
+   "n": 600,
+   "sources": [
+    "rf_baseline/20261118_m1_rf/remote_holdout__event.json",
+    "cnn_baseline/20261119_m2_cnn/remote_holdout__summary.json"
+   ]
+  },
+  {
+   "mode": "remote_holdout",
+   "kind": "background",
+   "rf_macro_f1": 0.8805461293743372,
+   "cnn_mean": 0.940065769201387,
+   "cnn_std": 0.05256969258671567,
+   "n": 499,
+   "sources": [
+    "rf_baseline/20261118_m1_rf/remote_holdout__background.json",
+    "cnn_baseline/20261119_m2_cnn/remote_holdout__summary.json"
+   ]
+  }
+ ],
+ "fig3_frozen_vs_adaptive": {
+  "m4_within_session_test": [
+   {
+    "kind": "event",
+    "condition": "original",
+    "adaptive_rf": 0.9671962024903202,
+    "adaptive_cnn": 0.9435862518590064,
+    "adaptive_cnn_sd": 0.015439808021390063,
+    "frozen_cnn": 0.9435862518590064,
+    "frozen_cnn_sd": 0.015439808021390063,
+    "source": "adaptive_obfuscation/20261126_m4_adaptive/summary.json (design_M, frozen_M; test split)"
+   },
+   {
+    "kind": "event",
+    "condition": "dummy_medium",
+    "adaptive_rf": 0.9196213145070246,
+    "adaptive_cnn": 0.9233938751572982,
+    "adaptive_cnn_sd": 0.013945711941815488,
+    "frozen_cnn": 0.46589264506937356,
+    "frozen_cnn_sd": 0.10133165185331688,
+    "source": "adaptive_obfuscation/20261126_m4_adaptive/summary.json (design_M, frozen_M; test split)"
+   },
+   {
+    "kind": "event",
+    "condition": "combined_medium_uniform",
+    "adaptive_rf": 0.9269174544551035,
+    "adaptive_cnn": 0.9237433390510887,
+    "adaptive_cnn_sd": 0.007198601707588232,
+    "frozen_cnn": 0.4042061234773084,
+    "frozen_cnn_sd": 0.06823281582543347,
+    "source": "adaptive_obfuscation/20261126_m4_adaptive/summary.json (design_M, frozen_M; test split)"
+   },
+   {
+    "kind": "background",
+    "condition": "original",
+    "adaptive_rf": 0.9092285441484526,
+    "adaptive_cnn": 0.8869171633863211,
+    "adaptive_cnn_sd": 0.0063899612328602905,
+    "frozen_cnn": 0.8869171633863211,
+    "frozen_cnn_sd": 0.0063899612328602905,
+    "source": "adaptive_obfuscation/20261126_m4_adaptive/summary.json (design_M, frozen_M; test split)"
+   },
+   {
+    "kind": "background",
+    "condition": "dummy_medium",
+    "adaptive_rf": 0.8822762694389524,
+    "adaptive_cnn": 0.8482672576968623,
+    "adaptive_cnn_sd": 0.023118231321839277,
+    "frozen_cnn": 0.2609400005833921,
+    "frozen_cnn_sd": 0.017190673360257445,
+    "source": "adaptive_obfuscation/20261126_m4_adaptive/summary.json (design_M, frozen_M; test split)"
+   },
+   {
+    "kind": "background",
+    "condition": "combined_medium_uniform",
+    "adaptive_rf": 0.875755086891461,
+    "adaptive_cnn": 0.8252858711069061,
+    "adaptive_cnn_sd": 0.038464389703610144,
+    "frozen_cnn": 0.24041444930145897,
+    "frozen_cnn_sd": 0.0291953150181616,
+    "source": "adaptive_obfuscation/20261126_m4_adaptive/summary.json (design_M, frozen_M; test split)"
+   }
+  ],
+  "ppo_validation_generous_privacy_first_event": [
+   {
+    "policy": "none",
+    "unshaped_rf": 0.9952119952119953,
+    "adaptive_rf": 0.9952119952119953,
+    "n_replicates": 1,
+    "source": "cc_adaptive_rf/20261129_arf_full/attack_results.json (validation)"
+   },
+   {
+    "policy": "P3",
+    "unshaped_rf": 0.8749328016538578,
+    "adaptive_rf": 0.9628941016890277,
+    "n_replicates": 3,
+    "source": "cc_adaptive_rf/20261129_arf_full/attack_results.json (validation)"
+   },
+   {
+    "policy": "P4",
+    "unshaped_rf": 0.7884887465161742,
+    "adaptive_rf": 0.9454390152064569,
+    "n_replicates": 3,
+    "source": "cc_adaptive_rf/20261129_arf_full/attack_results.json (validation)"
+   },
+   {
+    "policy": "P5",
+    "unshaped_rf": 0.8573215365768335,
+    "adaptive_rf": 0.9496496192148366,
+    "n_replicates": 3,
+    "source": "cc_adaptive_rf/20261129_arf_full/attack_results.json (validation)"
+   },
+   {
+    "policy": "heuristic",
+    "unshaped_rf": 0.6617010645064739,
+    "adaptive_rf": 0.9344195112487794,
+    "n_replicates": 3,
+    "source": "cc_adaptive_rf/20261129_arf_full/attack_results.json (validation)"
+   },
+   {
+    "policy": "uniform",
+    "unshaped_rf": 0.8722935484194103,
+    "adaptive_rf": 0.9581533217896854,
+    "n_replicates": 3,
+    "source": "cc_adaptive_rf/20261129_arf_full/attack_results.json (validation)"
+   }
+  ]
+ },
+ "fig6_llm": {
+  "heldout_identification": {
+   "E1_existing_llm_pca8": 0.26666666666666666,
+   "E2_existing_llm_384": 0.32222222222222224,
+   "E3_grounded_raw_384": 0.5333333333333333,
+   "E4_grounded_validated_fallback_384": 0.3888888888888889,
+   "E4T_template_only_384": 1.0,
+   "E6_structured_7": 1.0
+  },
+  "n_items": 90,
+  "chance": 0.1111111111111111,
+  "gate_threshold": 0.9,
+  "rates_by_category_sampled": {
+   "MALFORMED": 0.1925925925925926,
+   "TRUNCATED": 0.14074074074074075,
+   "MISSING": 0.0,
+   "CONTRADICTION": 0.0,
+   "UNSUPPORTED_NUMBER": 0.044444444444444446,
+   "LATENCY_MISSTATEMENT": 0.0,
+   "UNSUPPORTED_DETAIL": 0.037037037037037035
+  },
+  "fallback_rate_sampled": 0.37037037037037035,
+  "n_sampled": 135,
+  "source": "llm_cc_ppo_v2/20261129_v2_ctx/metrics.json"
+ },
+ "fig4_fig5_sources": {
+  "fig4": "05_Experiments/results/cc_adaptive_rf/20261129_arf_full/attack_results.json",
+  "fig5a_fig5b": "05_Experiments/results/cc_ppo/20261127_cc_stage2/analysis_stage2.json"
+ }
+}

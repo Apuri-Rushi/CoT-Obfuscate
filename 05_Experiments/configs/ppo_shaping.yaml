@@ -1,0 +1,52 @@
+# Milestone 5: PPO-based adaptive traffic shaping (decisions D41-D46, approved 2026-11-26).
+# Gate 2 configuration: environment, observation, actions and reward. PPO training settings are
+# listed for completeness; training starts only at Gate 4.
+
+base:
+  obfuscation_config: 05_Experiments/configs/obfuscation_eval.yaml   # simulator (D31), dummy-size rule (D30)
+  rf_config: 05_Experiments/configs/rf_baseline.yaml                 # proxy RF hyperparameters (D45)
+  processed_dir: 02_Datasets/processed/pingpong_m1                   # within-session build (train / val blocks only)
+
+data:
+  window_kinds: [event, background]
+  exclude_empty_windows: true      # same protocol rows as M1-M4
+
+environment:                       # D41
+  decision_s: 1.0
+  episode_s: 1800.0               # R1 (approved 2026-11-27): 3 x budget window; Gate 2 / first Gate 3 run used 600 s
+  policy_warmup_s: 0.0             # R1 investigation: unscored same-policy warm-up before the scored episode (off)
+  warmup_s: 60.0                   # causal history from the same TRAINING block before the episode start
+
+reward:                            # D44 (units and formulas in 04_Implementation/rl/reward.py)
+  budget_fractions: [0.25, 0.5, 1.0]   # x B_ref (constant dummy_medium on training data)
+  reference_rate_hz: 0.5           # dummy_medium (D30)
+  budget_window_s: 600.0
+  budget_penalty: time_integrated  # R2 (approved 2026-11-27): -kappa * (E_t / B_max) / (T / dt); replaces the incremental form
+  kappa: 10.0                      # weights unchanged (D44)
+  eps: 0.01
+  lam_latency: 0.01
+  latency_ref_s: 0.010             # medium jitter (D29)
+  c_violation: 1.0
+
+proxy:                             # D45
+  folds: 2                         # temporal halves of each capture's training windows; fold = property of the
+                                   # ORIGINAL window, shared by all its shaped / unshaped versions (R3 safeguard)
+  round0_training: [unshaped, uniform_random]   # R3 (approved 2026-11-27): union; Gate 3 v1 used uniform_random only
+  seed: 42
+  adversarial_rounds: 3            # Gate 4
+
+normaliser:
+  policy: uniform_random           # rollouts over the TRAINING blocks only
+  seed: 20261126
+
+ppo:                               # D46 (Gate 4)
+  algorithm: stable_baselines3.PPO
+  policy: MlpPolicy                # default 64x64
+  ent_coef: 0.01                   # only change from SB3 2.8.0 defaults
+  n_envs: 8
+  seeds: [42, 43, 44]
+  torch_threads: 1
+
+storage:
+  results_root: 05_Experiments/results/ppo_shaping          # git-ignored
+  checkpoints_root: 05_Experiments/checkpoints/ppo_shaping  # git-ignored

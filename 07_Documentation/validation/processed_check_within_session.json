@@ -1,0 +1,87 @@
+{
+ "processed_dir": "02_Datasets\\processed\\pingpong_m1",
+ "config_post_event_s": 30.0,
+ "config_sequence_length": 256,
+ "checks": {
+  "mappings": {
+   "pass": true,
+   "accepted_captures": 14,
+   "accepted_device_identities": [
+    "amazon-plug",
+    "blossom-sprinkler",
+    "dlink-plug",
+    "dlink-siren",
+    "rachio-sprinkler",
+    "ring-alarm",
+    "sengled-bulb",
+    "tplink-bulb",
+    "tplink-plug",
+    "wemo-insight-plug",
+    "wemo-plug"
+   ],
+   "by_method": {
+    "verified_other_capture": 4,
+    "verified_same_capture": 10
+   },
+   "accepted_without_verified_method": []
+  },
+  "unverified": {
+   "pass": true,
+   "captures": [
+    "local-phone/standalone/ecobee-thermostat/ecobee-thermostat-fan/ecobee-thermostat-fan.wlan1.local",
+    "local-phone/standalone/ecobee-thermostat/ecobee-thermostat-hvac/ecobee-thermostat-hvac.wlan1.local",
+    "local-phone/standalone/nest-thermostat/nest-thermostat.wlan1.local"
+   ],
+   "windows": 597,
+   "devices": [
+    "ecobee-thermostat",
+    "nest-thermostat"
+   ]
+  },
+  "responses": {
+   "pass": false,
+   "events": 1700,
+   "events_with_a_response": 1699,
+   "responses_outside_window": 1,
+   "examples": [
+    {
+     "capture_id": "local-phone/standalone/blossom-sprinkler/blossom-sprinkler-mode/blossom-sprinkler-mode.wlan1.local",
+     "event_index": 87,
+     "first_packet_delay_s": 31.627129077911377
+    }
+   ],
+   "would_be_outside_15s_window": 48,
+   "first_packet_delay_s_max": 31.627129077911377
+  },
+  "sequence": {
+   "pass": true,
+   "shape": [
+    3383,
+    256,
+    3
+   ],
+   "max_valid_packets": 235,
+   "windows_truncated": 0
+  },
+  "splits": {
+   "pass": true,
+   "violations": [],
+   "windows_per_split": {
+    "train": 2006,
+    "val": 646,
+    "test": 663,
+    "excluded": 68
+   }
+  },
+  "scalers": {
+   "pass": true,
+   "train_rows": 2006
+  },
+  "raw_hashes": {
+   "pass": true,
+   "compared": 34,
+   "mismatched": []
+  }
+ },
+ "all_pass": false
+}
