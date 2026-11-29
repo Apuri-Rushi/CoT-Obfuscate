@@ -183,7 +183,7 @@
   "source": "llm_cc_ppo_v2/20261129_v2_ctx/metrics.json"
  },
  "fig4_fig5_sources": {
-  "fig4": "05_Experiments/results/cc_adaptive_rf/20261129_arf_full/attack_results.json",
-  "fig5a_fig5b": "05_Experiments/results/cc_ppo/20261127_cc_stage2/analysis_stage2.json"
+  "fig4a_fig4b": "05_Experiments/results/cc_ppo/20261127_cc_stage2/analysis_stage2.json",
+  "fig5": "05_Experiments/results/cc_adaptive_rf/20261129_arf_full/attack_results.json"
  }
 }

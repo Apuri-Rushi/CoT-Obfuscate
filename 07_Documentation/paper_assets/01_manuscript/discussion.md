@@ -1,12 +1,12 @@
 ### 7.6 Privacy versus overhead
 
-![Figure 4](figures/fig4_overhead_vs_adaptive_rf.png)
+![Figure 5](figures/fig5_overhead_vs_adaptive_rf.png)
 
-**Figure 4.** Adaptive-RF macro-F1 on validation event windows (lower = harder to fingerprint) against added bytes per second, for the three evaluated profiles. Points are means over 3 replicates; bars show the range. Source: `cc_adaptive_rf/20261129_arf_full/attack_results.json`.
+**Figure 5.** Adaptive-RF macro-F1 on validation event windows (lower = harder to fingerprint) against added bytes per second, for the three evaluated profiles. Points are means over 3 replicates; bars show the range. Source: `cc_adaptive_rf/20261129_arf_full/attack_results.json`.
 
-Across the M4 fixed schemes and the CC-PPO policies, reductions against adaptive attackers are small relative to the overhead paid:
-- In M4 (within-session event windows), adaptive-RF macro-F1 fell by only 2.5–5.3 points across all dummy and combined conditions, at window overheads of up to 78 %.
-- In the adaptive-RF study, 89 B/s (38 %) bought 5 points, concentrated in one pair of devices.
+Across the M4 fixed schemes and the CC-PPO policies, reductions against adaptive attackers are small relative to the overhead paid. The two studies report different overhead metrics on different splits, so their percentages are not directly comparable:
+- In M4 (**test** split, within-session event windows), adaptive-RF macro-F1 fell by only 2.5–5.3 points across all dummy and combined conditions, at **window byte overheads** (added bytes relative to the real bytes of the evaluated window) of up to 78 %.
+- In the adaptive-RF study (**validation** split, generous/privacy-first), 89 B/s, a **session byte-overhead ratio** of 0.38 (added bytes relative to the real bytes of whole blocks), bought 5 points, concentrated in one pair of devices.
 
 No policy dominates the heuristic on both axes with statistical support, so we do not claim a Pareto improvement.
 
@@ -36,7 +36,7 @@ Source: `llm_cc_ppo_v2/20261129_v2_ctx/metrics.json`.
 | 0.267 | 0.322 | 0.533 | **0.389** | 1 (trivial) | 1 (trivial) |
 
 **S2 failed**, and E4 was not trained with PPO, as pre-registered.
-- **MiniLM barely separates the profile texts.** Even the trusted template text has between-profile cosine 0.968–0.995. The varying guidance sentence dominates the embedding.
+- **MiniLM barely separates the profile texts.** Even the deterministic v2 template text (E4-T, no LLM) has between-profile cosine 0.846–0.981 (mean 0.918). In the LLM outputs, the varying guidance sentence dominates the embedding.
 - **Validation plus fallback *lowered* identification** (0.533 → 0.389), because template fallbacks and accepted LLM texts occupy different regions of embedding space. More reliable context did not mean more separable context.
 
 **E7 (author-written benchmark; not a user study).**

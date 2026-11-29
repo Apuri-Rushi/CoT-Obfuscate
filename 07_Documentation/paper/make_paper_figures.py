@@ -229,9 +229,9 @@ def fig_llm():
 
 
 def copy_existing():
-    pairs = {"fig4_overhead_vs_adaptive_rf.png": RES / "cc_adaptive_rf/20261129_arf_full/plots/fig_arf_privacy_vs_overhead.png",
-             "fig5a_cc_paired_differences.png": RES / "cc_ppo/20261127_cc_stage2/plots/fig_cc_paired_differences.png",
-             "fig5b_cc_spending_by_profile.png": RES / "cc_ppo/20261127_cc_stage2/plots/fig_cc_spending_by_profile.png"}
+    pairs = {"fig4a_cc_paired_differences.png": RES / "cc_ppo/20261127_cc_stage2/plots/fig_cc_paired_differences.png",
+             "fig4b_cc_spending_by_profile.png": RES / "cc_ppo/20261127_cc_stage2/plots/fig_cc_spending_by_profile.png",
+             "fig5_overhead_vs_adaptive_rf.png": RES / "cc_adaptive_rf/20261129_arf_full/plots/fig_arf_privacy_vs_overhead.png"}
     for dst, src in pairs.items():
         shutil.copyfile(src, OUT / dst)
     DATA["copied_figures"] = {k: str(v.relative_to(REPO)) for k, v in pairs.items()}

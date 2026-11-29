@@ -516,3 +516,124 @@ pytz 2026.6); `pip freeze` before / after differs only by these; `pip check` cle
 **Not done (R4):** adaptive CNN evaluation of PPO traffic. It needs a packet-sequence export adapter.
 
 **Tests:** full suite 421 passed (408 + 13).
+
+## 2026-11-29 — Paper-readiness corrections, Phases 1–2 (audit S2, S3, T1, R4; S1, S4, S5, T2), branch `main`
+
+Baseline `main` @ `f6c51bd`. Source: `07_Documentation/paper_readiness_audit.md`. Text and file-naming changes only: no experiment was run, no test data were used, and no archived result, table value or figure content was changed.
+
+**Phase 1 (confirmed errors):**
+- **S2** (§7.6): the M4 test-split *window byte overhead* (up to 78 %) and the adaptive-RF validation-split *session byte-overhead ratio* (0.38) are now named and defined separately and stated to be not directly comparable. The abstract and conclusion say "session byte overhead".
+- **S3** (§4.2): "four attackers" became "five attacker roles", matching the five-row table.
+- **T1:** figures renumbered by first appearance: old Fig. 5a/5b became Fig. 4a/4b (§7.4); old Fig. 4 became Fig. 5 (§7.6). Image tags, captions, file names (`git mv`, content unchanged) in `paper/figures/`, `paper_assets/02_figures/{final,previews}/`, both `make_paper_figures.py` scripts, `paper/figures/figure_data.json` keys, `figure_manifest.md` and `claim_to_evidence_mapping.md` were updated. `figure_data_200dpi_snapshot.json` is historical and keeps the old numbering (noted in the manifest).
+- **R4** (Reproducibility): branch `main`, with `paper_assets` paths for the figure script, figure data and evidence inventory.
+
+**Phase 2 (disclosures):**
+- **S1:** §7.5 gains a "CI scope" paragraph, and the §9 CI-scope bullet is extended. The no-shaping baseline is deterministic and the RF seed is fixed at 42, so the CIs capture policy-replicate variation only. Robustness to attacker-seed variation is explicitly not claimed.
+- **S4:** the Table 4 caption and a §9 bullet note that d_z from three seeds is unstable and should be read with the CI.
+- **S5:** §2 and §9 state that Holm correction is applied within each study's secondary family (7 CC-PPO, 9 adaptive-RF), that primary tests are not adjusted, and that there is no correction across studies.
+- **T2:** the Table 2 caption now names Design M for macro-F1 and Design T for window byte overhead, and explains that frozen = adaptive CNN for "original" by construction.
+
+**Validation (each phase separately):**
+- `generate_paper.py --split`, `--check-only` and `--figure-prefix`: the 9 sections reassemble identically to the manuscript; 7 figures referenced, none missing; 7 tables; citations [1]–[18].
+- `make_paper_tables.py`: Tables 1–7 OK. Table CSVs, `table_check.json` and `statistical_results.md` are byte-identical. Only the captions of `table2.md` and `table4.md` changed (Phase 2).
+- `make_paper_figures.py` (Phase 1; reads archived results only): plotted values for Figs 2, 3 and 6 are identical to the original figure data. All PNGs are byte-identical. The regenerated PDFs differed only in `/CreationDate`, so the committed PDF bytes were kept under the new names.
+- Every image link resolves in `paper/` and in the build copy. `paper/` and `paper_assets/01_manuscript/` manuscripts are byte-identical. No table row changed, and no new numerical value was introduced (0.38 is the rounding of the archived 0.384).
+- `pytest`: 421 passed (after Phase 1; Phase 2 changed documentation only).
+
+**Not changed:** the reference [1] title, the DOIs, the release of results (R1–R3), venue formatting (P1–P3), and the `paper_assets/01_manuscript` image-link issue (T3). Nothing was committed or pushed.
+
+## 2026-11-30 — Paper-readiness corrections, Phase 3: bibliography and citations (audit C1–C4), branch `main`
+
+Baseline `main` @ `f6c51bd`; the Phase 1–2 changes are preserved and uncommitted. Bibliography and §2 text only: no experiment was run, and no result, table value or figure was changed.
+
+**Verification sources:**
+- Publisher-deposited **Crossref** records for [1], [3], [16] and [20]–[23]: DOI, title, every author, volume, issue and pages were compared string by string. These were **not** checked directly on IEEE Xplore or the ACM Digital Library.
+- The official Hugging Face model card for [19].
+- The official sb3-contrib repository (`CITATION.bib`, README) for the MaskablePPO citation.
+- OpenAlex, for the KimeraPAD abstract.
+- DBLP returned a bot-check page and was not used.
+
+**Changes:**
+- **C1:** [1] title corrected to "Packet-Level Signatures for Smart Home Devices" (NDSS 2020, DOI 10.14722/ndss.2020.24097); arXiv:1907.11797 is now listed as a separate technical report.
+- **C2:** [3] DOI 10.1109/TMC.2018.2866249 added in place of the DBLP link; [16] DOI 10.1145/3571730 confirmed and the full author list given.
+- **C3:**
+  - §2: MaskablePPO is cited [11, 12]. The implementation is in `sb3-contrib` 2.8.0; [11] supports the masking method; [12] is the SB3 paper that the package maintainers ask users to cite.
+  - The `all-MiniLM-L6-v2` description is cited to its model card [19] (revision `1110a243…`, as in the project configs); [15] now supports only the Sentence-BERT sentence.
+- **C4:** a new §2 paragraph cites:
+  - [20] Amoeba and [21] KimeraPAD (RL-based);
+  - [22] Mockingbird (adversarial traces, not RL);
+  - [23] PrivacyGuard (ACM TOIT 2024; smart-home IoT, GAN-assisted signature learning, LSTM injection, partial reshaping).
+
+  The paragraph states that only [20] and [21] use RL, and that no experimental comparison was made.
+- **Not added:** Surakav and DeTorrent (verified, but not needed); RUDOLF and FRUGAL (no verifiable record).
+- **Files:**
+  - both manuscripts and both `references.md` copies;
+  - section working copies and build copies (regenerated);
+  - `citation_audit.md` and `citation_mapping.md` (16 rows renumbered for the inserted paragraph, 7 rows added);
+  - `final_submission_checklist.md` and `paper_assets/README.md`;
+  - both evidence-inventory copies;
+  - `paper_readiness_audit.md`.
+
+**Validation:**
+- `generate_paper.py --split`, `--check-only` and `--figure-prefix`: identical reassembly; 7 figures, none missing; 7 tables; citations [1]–[23] all used.
+- The manuscript list and `references.md` both hold exactly [1]–[23].
+- `make_paper_tables.py`: Tables 1–7 OK.
+- SHA-256 of all figure files, figure data, table files, `table_check.json` and `statistical_results.md` is unchanged.
+- No archived result file was written.
+- Both manuscript copies, both reference copies and both evidence-inventory copies are byte-identical.
+- All 33 citation-mapping rows point at lines that contain their citations.
+
+Nothing was committed or pushed.
+
+## 2026-11-30 — Paper-readiness corrections, Phase 4 (R1 data-availability statement), branch `main`
+
+Baseline `main` @ `f6c51bd`; the Phase 1–3 changes, including the 12 staged figure renames, are preserved and uncommitted.
+
+**Read-only audit (R1–R3, T3, T4):**
+- **Private mapping:** `05_Experiments/configs/private/device_mappings.yaml` (git-ignored; 14 device MACs plus official evidence) is required by preprocessing. It can be rebuilt from the dataset, as documented in `reproducibility.md` under "Private device mapping".
+- **Tracked files:** no tracked file contains a real device MAC. The MAC-like strings in 5 test files were compared in memory, without printing, and none match the mapping.
+- **Results tree:** no text file in `05_Experiments/results/` contains a MAC, IP, local path or capture name.
+- **Data-derived files:** `.npz` features and shaped windows, and `.joblib` models, are dataset-derived and remain private.
+- **R2:** findings recorded, no change made yet.
+- **R3:** findings recorded, no change made yet. Figs 4a, 4b and 5 have only source paths in `figure_data.json`.
+- **T3, T4:** findings recorded, no change made yet. All 7 PDFs use Type 3 fonts.
+
+**Change (R1, owner-worded):** in both manuscript copies, "## Reproducibility" was replaced by "## Reproducibility and data availability", covering data, code, evidence, figures and tables, traceability and scope. The statement says that aggregate analysis outputs are retained by the authors and are not in the public repository. No results were released.
+
+**Validation:**
+- `generate_paper.py --split`, `--check-only` and `--figure-prefix`: identical reassembly; 7 figures; 7 tables; citations [1]–[23].
+- `make_paper_tables.py`: Tables 1–7 OK.
+- Figure, table and statistics files are byte-identical.
+- Both manuscript copies are byte-identical.
+
+Nothing was committed or pushed.
+
+## 2026-11-30 — Paper-readiness corrections, Phase 4 completed (R1–R3, T3, T4), branch `main`
+
+Baseline `main` @ `f6c51bd`. Documentation, manuscript-text and file-copy changes only: no experiment was run, no figure was regenerated by these steps, and no result, metric or claim was changed.
+
+**Decisions and status:**
+- **R1, addressed by manuscript statement** (entry above): "Reproducibility and data availability", worded by the owner. It documents the PingPong AUA and the private-mapping restrictions. No aggregate analysis outputs were released.
+- **R2, addressed:** §7.7 now quotes the archived v2 E4-T (template-only) between-profile cosine, **0.846–0.981, mean 0.918**, from `05_Experiments/results/llm_cc_ppo_v2/20261129_v2_ctx/metrics.json` → `representation.E4T_template_only_384.between_profile_cosine` (min 0.8463, max 0.9810, mean 0.9182; read only). The unarchived v1 value 0.968–0.995 was removed from the manuscript and remains only in the historical `llm_cc_ppo_v2_stage0_audit.md`. Updated: the `claim_to_evidence_mapping.md` row (now ✔ archived) and note, the `final_submission_checklist.md` item, and the README open item.
+- **R3a, addressed:** a "What a fresh clone can and cannot regenerate" section was added to `paper_assets/README.md` and to both `reproducibility.md` copies (repository-relative paths). It covers each generation script's required inputs, the committed authoritative outputs, and the fact that full reruns need the dataset, the mapping and compute. The manuscript statement's pointer to `paper_assets/README.md` is now accurate. README accuracy fixes:
+  - the stale manuscript SHA-256 was removed;
+  - `figure_data.json` is described accurately (plotted values for Figs 2, 3 and 6; source paths only for 4a, 4b and 5);
+  - a row was added for `01_manuscript/figures/`.
+- **R3b, not implemented:** the aggregate analysis files remain private and are not released.
+- **R3c, deferred:** no plotted values were added to `figure_data.json`.
+- **T3, addressed:** the 7 final PNGs were copied to `paper_assets/01_manuscript/figures/`; all 7 are byte-identical to `02_figures/final/`. `generate_paper.py` is unchanged, and no `build/figures/` was created. The README documents the build copies:
+  - `cot_obfuscate_paper_assembled.md` is a byte-for-byte verification artifact. It intentionally keeps its relative `figures/` paths and is not independently renderable from `build/`.
+  - `cot_obfuscate_paper_with_figure_paths.md` is the render-ready copy, and its 7 links resolve.
+- **T4, open:** camera-ready recommendations (Type 3 fonts in all 7 PDFs, sizing and readability, duplicate in-figure titles, Fig. 1 vector redraw, legends and panel layout, colour distinction) remain outstanding until the target venue and template are selected.
+
+**Validation (before commit):**
+- Both manuscript copies are byte-identical. Splitting and reassembly produce identical manuscript content, and the assembled build copy equals the manuscript byte for byte.
+- Citations [1]–[23] are consistent across the text, the manuscript reference list and `references.md`.
+- `make_paper_tables.py`: Tables 1–7 pass. Figure, table and statistics files are unchanged.
+- Image links resolve in the authoritative manuscripts, the section files and the render-ready build copy.
+
+**Snapshot incident:**
+- On 2026-11-30, at a modification time of 01:21:47, all files in `07_Documentation/paper/figures/` were observed to have been regenerated: 7 PNGs and `figure_data.json`. Figs 1, 2, 3 and 6 were pixel-identical but carried different PNG metadata; the `figure_data.json` keys were reordered. None of the commands run in this work session wrote to that folder, and the origin of the regeneration is unknown.
+- With the owner's approval, the committed bytes of the four affected PNGs were restored from `HEAD`, and `figure_data.json` was restored with the intended Phase 1 key order. All 8 snapshot files were verified against the hashes recorded at the start of Phase 4. `make_paper_figures.py` was not run.
+
+**Privacy:** no dataset, PCAP, processed or shaped window, `.npz`, `.joblib`, model, checkpoint, private mapping, private validation file, experiment output or aggregate analysis file was released or committed.

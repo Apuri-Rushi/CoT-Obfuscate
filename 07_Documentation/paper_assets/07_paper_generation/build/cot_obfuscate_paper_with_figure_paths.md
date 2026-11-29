@@ -24,7 +24,7 @@ The main confirmatory experiments were pre-registered.
 - **Fixed defences.** They lower frozen-attacker accuracy substantially. Attackers retrained on shaped traffic recover most of it: within-session event macro-F1 with medium-rate dummies is 0.466 for the frozen CNN against 0.923 for the adaptive CNN.
 - **Safety layer.** It kept every guarded policy at zero budget overspend.
 - **Structured context.** It raised CC-PPO return against the frozen proxy (P4 − P3 = +0.0119, 95 % CI [+0.0030, +0.0208], 3 seeds). The gain was not robust to a proxy refit, and two of seven pre-registered success criteria failed.
-- **Adaptive RF.** On validation event windows, the structured-context policy lowered device-identification macro-F1 from 0.995 to 0.945 (−0.050, CI [−0.064, −0.035]) at 89 B/s (38 %) byte overhead. This reduction is almost entirely confusion between two same-vendor plugs. It is not significantly larger than that of a budget-aware heuristic, the feature-only PPO, or the LLM-context PPO.
+- **Adaptive RF.** On validation event windows, the structured-context policy lowered device-identification macro-F1 from 0.995 to 0.945 (−0.050, CI [−0.064, −0.035]) at 89 B/s (38 %) session byte overhead. This reduction is almost entirely confusion between two same-vendor plugs. It is not significantly larger than that of a budget-aware heuristic, the feature-only PPO, or the LLM-context PPO.
 - **LLM context.** It did not help. Grounded and validated TinyLlama context identified the operator profile in only 38.9 % of held-out cases (pre-registered gate: 90 %). For free-text configuration extraction, TinyLlama was outperformed by a keyword baseline.
 
 We report these negative results in full, and make no claim of a formal privacy guarantee or of physical deployment.
@@ -77,20 +77,27 @@ This section describes only what the cited works report. Our own findings are in
 
 Together, these motivate the distinction we draw between frozen and **adaptive** (retrained) attackers.
 
+**Learned traffic defences.** These works differ in method, and only [20] and [21] use reinforcement learning:
+- *RL-based shaping and defence.* Amoeba trains a reinforcement-learning agent, using only a flow classifier's decisions, to reshape flows so that ML-based censorship classifiers misclassify them [20]. KimeraPAD trains a deep-RL agent to generate perturbations that confuse a website-fingerprinting classifier, and injects dummy packets in real time with randomness intended to resist adversarial training [21].
+- *Adversarial traces (not RL).* Mockingbird generates adversarial traces against deep-learning website fingerprinting, and is evaluated against an attacker hardened by adversarial training [22].
+- *Smart-home IoT traffic privacy.* PrivacyGuard combines GAN-assisted IoT traffic-signature learning, LSTM-based artificial signature injection and partial traffic reshaping to obfuscate smart-home traffic, balancing data utility against the user's privacy preference [23].
+
+CC-PPO, like [20] and [21], learns a shaping policy against a classifier. Our evaluation concentrates on a hard byte budget, operator-profile conditioning and attackers retrained on the shaped traffic. We did not compare against any of these methods experimentally, so we make no claim about relative performance.
+
 **Learning methods.**
 - **Random Forests** combine tree predictors built on independent random vectors [9].
 - **PPO** optimises a clipped surrogate objective that allows several updates per batch [10].
-- **Invalid-action masking** corresponds to a valid policy gradient, and scales better than penalising invalid actions [11]. We use the MaskablePPO implementation from the Stable-Baselines3 ecosystem [12].
+- **Invalid-action masking** corresponds to a valid policy gradient, and scales better than penalising invalid actions [11]. We use the MaskablePPO implementation in `sb3-contrib` 2.8.0, the companion package of Stable-Baselines3 [11, 12]: [11] supports the invalid-action-masking method, and [12] is the Stable-Baselines3 paper, which the package maintainers ask users to cite.
 
 **Language models as context.**
 - TinyLlama is a 1.1B-parameter model pretrained on about one trillion tokens for roughly three epochs [13].
-- MiniLM distils self-attention to compress Transformers [14]. Sentence-BERT produces sentence embeddings comparable by cosine similarity [15]; the `all-MiniLM-L6-v2` encoder belongs to this family.
+- MiniLM distils self-attention to compress Transformers [14]. Sentence-BERT produces sentence embeddings comparable by cosine similarity [15]. The `all-MiniLM-L6-v2` encoder is a sentence-transformers model that starts from the pretrained `nreimers/MiniLM-L6-H384-uncased` checkpoint, is fine-tuned with a contrastive objective on more than one billion sentence pairs, and maps text to a 384-dimensional vector [19].
 - Hallucination, meaning generated content unsupported by the source, is surveyed by Ji et al. [16].
 - Retrieval-augmented generation grounds generation in an external, non-parametric memory [17].
 
 Our grounded generation is a much simpler analogue: the trusted configuration is the only source, and deterministic rules check the output.
 
-**Multiple testing.** We use Holm's sequentially rejective procedure [18].
+**Multiple testing.** We use Holm's sequentially rejective procedure [18] within each study's secondary family; there is no correction across studies.
 
 ---
 
@@ -123,7 +130,7 @@ We use the PingPong local-phone/standalone captures [1]:
 
 ### 4.2 Threat model
 
-A passive on-path observer sees the shaped packet trace of one device (sizes, directions, times) and classifies the device per window. We distinguish four attackers:
+A passive on-path observer sees the shaped packet trace of one device (sizes, directions, times) and classifies the device per window. We distinguish five attacker roles:
 
 | Attacker | Trained on | Used for |
 |---|---|---|
@@ -307,7 +314,7 @@ Frozen results are not a privacy measure:
 
 Sources: `adaptive_obfuscation/20261126_m4_adaptive/summary.json`, `cc_adaptive_rf/20261129_arf_full/attack_results.json`.
 
-**Table 2.** M4 within-session test macro-F1 (%). Design M: transform seed 1101, model seeds 42–46.
+**Table 2.** M4 within-session test macro-F1 (%). Macro-F1 columns: Design M (transform seed 1101, model seeds 42–46). Window byte overhead: Design T (mean over 5 transformation seeds). For "original", the frozen and adaptive CNN values are identical by construction: no shaping is applied, so both are the M2 models evaluated on the same unshaped windows.
 
 | Windows | Condition | Adaptive RF | Frozen CNN | Adaptive CNN | Window byte overhead |
 |---|---|---:|---:|---:|---:|
@@ -335,13 +342,13 @@ This pattern matches the website-fingerprinting literature [5, 7].
 
 ### 7.4 CC-PPO (RQ3–RQ4)
 
-![Figure 5a](../../02_figures/final/fig5a_cc_paired_differences.png)
+![Figure 4a](../../02_figures/final/fig4a_cc_paired_differences.png)
 
-**Figure 5a.** Pre-registered CC-PPO paired return differences: validation, seed-level mean, 95 % t-CI, 3 seeds; training profiles. The last row is P4 − marginal(P4) against the refitted proxy. Source: `cc_ppo/20261127_cc_stage2/analysis_stage2.json`.
+**Figure 4a.** Pre-registered CC-PPO paired return differences: validation, seed-level mean, 95 % t-CI, 3 seeds; training profiles. The last row is P4 − marginal(P4) against the refitted proxy. Source: `cc_ppo/20261127_cc_stage2/analysis_stage2.json`.
 
-![Figure 5b](../../02_figures/final/fig5b_cc_spending_by_profile.png)
+![Figure 4b](../../02_figures/final/fig4b_cc_spending_by_profile.png)
 
-**Figure 5b.** Added bytes per second by operator profile for P3, P4, P5 and the heuristic, against each profile's budget (validation means). Held-out profiles are marked.
+**Figure 4b.** Added bytes per second by operator profile for P3, P4, P5 and the heuristic, against each profile's budget (validation means). Held-out profiles are marked.
 
 **Table 3.** CC-PPO pre-registered comparisons (CC return; validation; 3 seeds; Holm over 7 secondary tests).
 
@@ -378,13 +385,15 @@ Because the preference changes the reward, P4 > P3 shows that the agent **can us
 - 1,344 block rollouts with 0 overspend and 0 latency violations; maximum added latency 10 ms.
 - No shaping reproduces the M1 RF validation result exactly (event macro-F1 0.995, accuracy 0.996).
 
-**Table 4.** Primary result (pre-registered): P4 − no shaping, adaptive RF, validation event windows, generous/privacy-first. The PPO seed is the unit.
+**Table 4.** Primary result (pre-registered): P4 − no shaping, adaptive RF, validation event windows, generous/privacy-first. The PPO seed is the unit. Cohen's d_z from three seeds is highly unstable; interpret it alongside the CI.
 
 | Mean Δ macro-F1 | sd | 95 % t-CI (df = 2) | p | d_z | Per seed (42 / 43 / 44) |
 |---:|---:|---|---:|---:|---|
 | **−0.0498** | 0.0058 | **[−0.0642, −0.0354]** | 0.0045 | −8.58 | −0.053 / −0.054 / −0.043 |
 
 **The claim rule is satisfied**: P4 lowers adaptive-RF macro-F1 from 0.995 to 0.945, at 89.4 B/s (byte-overhead ratio 0.384).
+
+**CI scope.** The no-shaping baseline is deterministic (a single value, macro-F1 0.995), and every adaptive RF was trained with the fixed M1 seed 42. The CIs in Tables 4 and 5 therefore capture variation across the three policy replicates only, not attacker-training variance, and may be narrower than CIs that included it. Robustness of the effect to attacker-seed variation was not tested, and we do not claim it.
 
 **Table 5.** Secondary family, adaptive RF, event windows, generous/privacy-first unless stated. Holm correction over 9 tests.
 
@@ -419,13 +428,13 @@ Because the preference changes the reward, P4 > P3 shows that the agent **can us
 
 ### 7.6 Privacy versus overhead
 
-![Figure 4](../../02_figures/final/fig4_overhead_vs_adaptive_rf.png)
+![Figure 5](../../02_figures/final/fig5_overhead_vs_adaptive_rf.png)
 
-**Figure 4.** Adaptive-RF macro-F1 on validation event windows (lower = harder to fingerprint) against added bytes per second, for the three evaluated profiles. Points are means over 3 replicates; bars show the range. Source: `cc_adaptive_rf/20261129_arf_full/attack_results.json`.
+**Figure 5.** Adaptive-RF macro-F1 on validation event windows (lower = harder to fingerprint) against added bytes per second, for the three evaluated profiles. Points are means over 3 replicates; bars show the range. Source: `cc_adaptive_rf/20261129_arf_full/attack_results.json`.
 
-Across the M4 fixed schemes and the CC-PPO policies, reductions against adaptive attackers are small relative to the overhead paid:
-- In M4 (within-session event windows), adaptive-RF macro-F1 fell by only 2.5–5.3 points across all dummy and combined conditions, at window overheads of up to 78 %.
-- In the adaptive-RF study, 89 B/s (38 %) bought 5 points, concentrated in one pair of devices.
+Across the M4 fixed schemes and the CC-PPO policies, reductions against adaptive attackers are small relative to the overhead paid. The two studies report different overhead metrics on different splits, so their percentages are not directly comparable:
+- In M4 (**test** split, within-session event windows), adaptive-RF macro-F1 fell by only 2.5–5.3 points across all dummy and combined conditions, at **window byte overheads** (added bytes relative to the real bytes of the evaluated window) of up to 78 %.
+- In the adaptive-RF study (**validation** split, generous/privacy-first), 89 B/s, a **session byte-overhead ratio** of 0.38 (added bytes relative to the real bytes of whole blocks), bought 5 points, concentrated in one pair of devices.
 
 No policy dominates the heuristic on both axes with statistical support, so we do not claim a Pareto improvement.
 
@@ -455,7 +464,7 @@ Source: `llm_cc_ppo_v2/20261129_v2_ctx/metrics.json`.
 | 0.267 | 0.322 | 0.533 | **0.389** | 1 (trivial) | 1 (trivial) |
 
 **S2 failed**, and E4 was not trained with PPO, as pre-registered.
-- **MiniLM barely separates the profile texts.** Even the trusted template text has between-profile cosine 0.968–0.995. The varying guidance sentence dominates the embedding.
+- **MiniLM barely separates the profile texts.** Even the deterministic v2 template text (E4-T, no LLM) has between-profile cosine 0.846–0.981 (mean 0.918). In the LLM outputs, the varying guidance sentence dominates the embedding.
 - **Validation plus fallback *lowered* identification** (0.533 → 0.389), because template fallbacks and accepted LLM texts occupy different regions of embedding space. More reliable context did not mean more separable context.
 
 **E7 (author-written benchmark; not a user study).**
@@ -496,7 +505,7 @@ Source: `llm_cc_ppo_v2/20261129_v2_ctx/metrics.json`.
 
 **Internal validity:**
 - **Small samples.** Three PPO seeds (df = 2), and only one seed in M5–M6.
-- **CI scope.** In the adaptive-RF study the RF seed was fixed, so RF training variance is outside the CI.
+- **CI scope.** In the adaptive-RF study the RF seed was fixed at 42 and the no-shaping baseline is a single deterministic value, so comparisons against no shaping are effectively one-sample tests against 0.995. The CIs capture policy-replicate variation only, not attacker-training variance, and may be anti-conservative. Robustness to attacker-seed variation was not tested.
 - **Proxy exploitation.** Rewards come from an RF proxy, which policies can exploit (CC criterion 7).
 - **Authorship.** The context labels are single-annotator author annotations made by the validator's designer. The E7 benchmark and its keyword lexicon have the same author. The prompt and validator rules were developed on development seeds by the same author.
 
@@ -511,8 +520,9 @@ Source: `llm_cc_ppo_v2/20261129_v2_ctx/metrics.json`.
 
 **Statistical:**
 - Windows are not independent and were never used as independent units.
+- Cohen's d_z is estimated from three seeds and is therefore unstable; it should be read alongside the confidence intervals, not on its own.
 - The validation blocks were reused across CC analyses, but no selection was made on them in the adaptive-RF study.
-- Holm correction applies only within the declared families.
+- Holm correction is applied only within each study's pre-registered secondary family (7 tests in CC-PPO, 9 in the adaptive-RF study). Primary tests are not adjusted, and there is no family-wise correction across the separate studies.
 - 266 validation event windows (19–38 per class) make per-class F1 coarse.
 
 **Data handling:**
@@ -529,7 +539,7 @@ Source: `llm_cc_ppo_v2/20261129_v2_ctx/metrics.json`.
 **RL shaping.**
 - A context-conditioned, budget-safe PPO **can** use structured operator context and keeps every guarded run within budget.
 - Its proxy gains did not survive a refitted proxy.
-- Against an adaptive RF, its only significant effect is a 5-point macro-F1 reduction that comes almost entirely from two same-vendor plugs, at 38 % byte overhead. That is not better than a simple heuristic.
+- Against an adaptive RF, its only significant effect is a 5-point macro-F1 reduction that comes almost entirely from two same-vendor plugs, at 38 % session byte overhead. That is not better than a simple heuristic.
 
 **LLM context.** Small-LLM context did not help, even with grounding and deterministic validation. It was less separable than a 7-d vector, and a keyword baseline outperformed it at free-text extraction.
 
@@ -547,17 +557,18 @@ Source: `llm_cc_ppo_v2/20261129_v2_ctx/metrics.json`.
 
 ---
 
-## Reproducibility
+## Reproducibility and data availability
 
-- Code, configurations and pre-registrations are in the repository (branch `feature/llm-cc-ppo-v2`).
-- Run commands and seeds: `07_Documentation/reproducibility.md`.
-- Archived outputs: `05_Experiments/results/` (git-ignored).
-- Figures: `07_Documentation/paper/make_paper_figures.py`, which reads archived results only; plotted values are in `figures/figure_data.json`.
-- Every number above is traced in `evidence_inventory_and_claim_audit.md`.
+- **Data.** The PingPong dataset [1] is available from its authors under an Acceptable Use Agreement whose terms do not allow us to share it. We therefore do not redistribute raw captures, processed or shaped windows, trained models or the device-address mapping. The mapping is rebuilt from the dataset with the official PingPong scripts (`07_Documentation/reproducibility.md`, "Private device mapping").
+- **Code.** Code, configurations, pre-registrations and seeds are in the repository (branch `main`). Run commands: `07_Documentation/reproducibility.md`.
+- **Evidence.** Aggregate analysis outputs are retained by the authors and are not included in the public repository. Their availability to other researchers is subject to the dataset's use agreement and applicable permissions.
+- **Figures and tables.** Committed figures, table Markdown and CSV files are provided in `07_Documentation/paper_assets/`. The paper-generation scripts in `07_Documentation/paper_assets/07_paper_generation/` require archived experiment results to regenerate all outputs. See `paper_assets/README.md` for details.
+- **Traceability.** Every reported number is traced in `07_Documentation/paper_assets/05_evidence/evidence_inventory_and_claim_audit.md`.
+- **Scope.** All results come from simulation on recorded traffic; nothing was deployed on a physical network.
 
 ## References
 
-See `references.md`. Each entry was verified against a publisher, proceedings or arXiv record, and DOIs are given where confirmed.
+See `references.md`. Each entry was verified against a publisher, proceedings, arXiv or official software record, and DOIs are given where confirmed.
 
 1. Trimananda et al., NDSS 2020.
 2. Miettinen et al., ICDCS 2017.
@@ -577,3 +588,8 @@ See `references.md`. Each entry was verified against a publisher, proceedings or
 16. Ji et al., ACM CSUR 2023.
 17. Lewis et al., NeurIPS 2020.
 18. Holm, Scandinavian Journal of Statistics 1979.
+19. sentence-transformers, all-MiniLM-L6-v2 model card (Hugging Face).
+20. Liu et al., Proc. ACM Netw. (CoNEXT) 2023.
+21. Jiang et al., IEEE TNSM 2024.
+22. Rahman et al., IEEE TIFS 2021.
+23. Yu et al., ACM TOIT 2024.

@@ -5,8 +5,8 @@
 No result is recomputed. The drawing code is the authoritative code, reused unchanged:
   * Figures 1, 2, 3, 6  <- 07_Documentation/paper/make_paper_figures.py (fig_architecture / fig_baselines /
                            fig_frozen_adaptive / fig_llm), imported and pointed at this folder
-  * Figure 5a, 5b       <- 04_Implementation/make_cc_figures.py (paired / spending) on cc_ppo .../analysis_stage2.json
-  * Figure 4            <- the drawing code of 04_Implementation/make_arf_figures.py (ported verbatim below, because
+  * Figure 4a, 4b       <- 04_Implementation/make_cc_figures.py (paired / spending) on cc_ppo .../analysis_stage2.json
+  * Figure 5            <- the drawing code of 04_Implementation/make_arf_figures.py (ported verbatim below, because
                            that script writes only into the archived results folder) on attack_results.json
 Only the output location, resolution (300 DPI) and the extra PDF/preview files differ from the originals.
 Writes 02_figures/final/*.png|*.pdf, 02_figures/previews/*.png and 02_figures/source/figure_data.json.
@@ -29,8 +29,8 @@ ASSETS = Path(__file__).resolve().parents[1]
 REPO = ASSETS.parents[1]
 FINAL, PREV, SRC = ASSETS / "02_figures/final", ASSETS / "02_figures/previews", ASSETS / "02_figures/source"
 RES = REPO / "05_Experiments/results"
-RENAME = {"fig_cc_paired_differences.png": "fig5a_cc_paired_differences.png",
-          "fig_cc_spending_by_profile.png": "fig5b_cc_spending_by_profile.png"}
+RENAME = {"fig_cc_paired_differences.png": "fig4a_cc_paired_differences.png",
+          "fig_cc_spending_by_profile.png": "fig4b_cc_spending_by_profile.png"}
 _orig_savefig = matplotlib.figure.Figure.savefig
 
 
@@ -51,7 +51,7 @@ def _load(path: Path, name: str):
     return mod
 
 
-def fig4_arf(run="20261129_arf_full"):
+def fig5_arf(run="20261129_arf_full"):
     """Verbatim drawing code of 04_Implementation/make_arf_figures.py (output path is the only change)."""
     arf = _load(REPO / "04_Implementation/make_arf_figures.py", "make_arf_figures")
     INK, INK2, GRID = arf.INK, arf.INK2, arf.GRID
@@ -80,7 +80,7 @@ def fig4_arf(run="20261129_arf_full"):
     fig.suptitle("Adaptive RF vs overhead (lower F1 = harder to fingerprint); bars = range over 3 replicates",
                  fontsize=9, color=INK2, x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0.07, 1, 1))
-    fig.savefig("fig4_overhead_vs_adaptive_rf.png")
+    fig.savefig("fig5_overhead_vs_adaptive_rf.png")
     plt.close(fig)
 
 
@@ -100,12 +100,12 @@ def main() -> int:
         an = json.loads((RES / "cc_ppo/20261127_cc_stage2/analysis_stage2.json").read_text(encoding="utf-8"))
         cc.paired(an, FINAL)
         cc.spending(an, FINAL, 215.5)
-        fig4_arf()
+        fig5_arf()
     finally:
         matplotlib.figure.Figure.savefig = _orig_savefig
     data = dict(pf.DATA)
-    data["fig4_fig5_sources"] = {"fig4": "05_Experiments/results/cc_adaptive_rf/20261129_arf_full/attack_results.json",
-                                 "fig5a_fig5b": "05_Experiments/results/cc_ppo/20261127_cc_stage2/analysis_stage2.json"}
+    data["fig4_fig5_sources"] = {"fig4a_fig4b": "05_Experiments/results/cc_ppo/20261127_cc_stage2/analysis_stage2.json",
+                                 "fig5": "05_Experiments/results/cc_adaptive_rf/20261129_arf_full/attack_results.json"}
     (SRC / "figure_data.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
     snap = json.loads((REPO / "07_Documentation/paper/figures/figure_data.json").read_text(encoding="utf-8"))
     same = all(snap[k] == data[k] for k in ("fig2_baselines", "fig3_frozen_vs_adaptive", "fig6_llm"))

@@ -216,4 +216,4 @@ Each entry: the claim as it appears or could appear, the verdict, and the action
 | Limitations are visible | §9 of the paper, plus caveats beside each result |
 | No generalisation beyond the dataset and threat model | Checked in the abstract, discussion and conclusion |
 | Abstract agrees with the conclusion | Checked |
-| Citations are real | 18 entries, each with a verified link or DOI. DOIs that the searches did not confirm are omitted (Sivanathan et al.: DBLP link given instead) |
+| Citations are real | 23 entries, each with a verified link or DOI. [1], [3], [16] and [20]–[23] were checked against publisher-deposited Crossref records on 2026-11-30; [19] is the official model card |

@@ -5,7 +5,7 @@
 **RL shaping.**
 - A context-conditioned, budget-safe PPO **can** use structured operator context and keeps every guarded run within budget.
 - Its proxy gains did not survive a refitted proxy.
-- Against an adaptive RF, its only significant effect is a 5-point macro-F1 reduction that comes almost entirely from two same-vendor plugs, at 38 % byte overhead. That is not better than a simple heuristic.
+- Against an adaptive RF, its only significant effect is a 5-point macro-F1 reduction that comes almost entirely from two same-vendor plugs, at 38 % session byte overhead. That is not better than a simple heuristic.
 
 **LLM context.** Small-LLM context did not help, even with grounding and deterministic validation. It was less separable than a 7-d vector, and a keyword baseline outperformed it at free-text extraction.
 
@@ -23,17 +23,18 @@
 
 ---
 
-## Reproducibility
+## Reproducibility and data availability
 
-- Code, configurations and pre-registrations are in the repository (branch `feature/llm-cc-ppo-v2`).
-- Run commands and seeds: `07_Documentation/reproducibility.md`.
-- Archived outputs: `05_Experiments/results/` (git-ignored).
-- Figures: `07_Documentation/paper/make_paper_figures.py`, which reads archived results only; plotted values are in `figures/figure_data.json`.
-- Every number above is traced in `evidence_inventory_and_claim_audit.md`.
+- **Data.** The PingPong dataset [1] is available from its authors under an Acceptable Use Agreement whose terms do not allow us to share it. We therefore do not redistribute raw captures, processed or shaped windows, trained models or the device-address mapping. The mapping is rebuilt from the dataset with the official PingPong scripts (`07_Documentation/reproducibility.md`, "Private device mapping").
+- **Code.** Code, configurations, pre-registrations and seeds are in the repository (branch `main`). Run commands: `07_Documentation/reproducibility.md`.
+- **Evidence.** Aggregate analysis outputs are retained by the authors and are not included in the public repository. Their availability to other researchers is subject to the dataset's use agreement and applicable permissions.
+- **Figures and tables.** Committed figures, table Markdown and CSV files are provided in `07_Documentation/paper_assets/`. The paper-generation scripts in `07_Documentation/paper_assets/07_paper_generation/` require archived experiment results to regenerate all outputs. See `paper_assets/README.md` for details.
+- **Traceability.** Every reported number is traced in `07_Documentation/paper_assets/05_evidence/evidence_inventory_and_claim_audit.md`.
+- **Scope.** All results come from simulation on recorded traffic; nothing was deployed on a physical network.
 
 ## References
 
-See `references.md`. Each entry was verified against a publisher, proceedings or arXiv record, and DOIs are given where confirmed.
+See `references.md`. Each entry was verified against a publisher, proceedings, arXiv or official software record, and DOIs are given where confirmed.
 
 1. Trimananda et al., NDSS 2020.
 2. Miettinen et al., ICDCS 2017.
@@ -53,3 +54,8 @@ See `references.md`. Each entry was verified against a publisher, proceedings or
 16. Ji et al., ACM CSUR 2023.
 17. Lewis et al., NeurIPS 2020.
 18. Holm, Scandinavian Journal of Statistics 1979.
+19. sentence-transformers, all-MiniLM-L6-v2 model card (Hugging Face).
+20. Liu et al., Proc. ACM Netw. (CoNEXT) 2023.
+21. Jiang et al., IEEE TNSM 2024.
+22. Rahman et al., IEEE TIFS 2021.
+23. Yu et al., ACM TOIT 2024.

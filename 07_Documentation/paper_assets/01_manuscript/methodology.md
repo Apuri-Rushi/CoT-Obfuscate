@@ -17,7 +17,7 @@ We use the PingPong local-phone/standalone captures [1]:
 
 ### 4.2 Threat model
 
-A passive on-path observer sees the shaped packet trace of one device (sizes, directions, times) and classifies the device per window. We distinguish four attackers:
+A passive on-path observer sees the shaped packet trace of one device (sizes, directions, times) and classifies the device per window. We distinguish five attacker roles:
 
 | Attacker | Trained on | Used for |
 |---|---|---|

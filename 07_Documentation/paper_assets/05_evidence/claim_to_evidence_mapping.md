@@ -27,9 +27,9 @@ Every quantitative claim in `01_manuscript/cot_obfuscate_paper.md`, mapped to it
 | 17 local captures, 13 devices | Abstract, §4.1 | M1 data build | `dataset_report.md` §6 | — | ✔ log |
 | Medium-rate dummies: within-session event macro-F1, frozen CNN 0.466 vs adaptive CNN 0.923 (**test**) | Abstract, §7.2 | M4 Design M | `adaptive_obfuscation/20261126_m4_adaptive/summary.json` | Fig. 3a, Table 2 | ✔ archived |
 | Safety layer: zero overspend for every guarded policy | Abstract, §7.4–7.5 | CC Stage 2; ARF | `cc_ppo/20261127_cc_stage2/analysis_stage2.json` (metrics); `cc_adaptive_rf/20261129_arf_full/analysis.json` (safety) | — | ◐ bounded (simulator accounting; scope in §5) |
-| P4 − P3 = +0.0119, CI [+0.0030, +0.0208], 3 seeds (**CC return, frozen proxy, validation**) | Abstract, §7.4 | CC Stage 2 | `analysis_stage2.json` → `primary` | Table 3, Fig. 5a | ✔ archived |
+| P4 − P3 = +0.0119, CI [+0.0030, +0.0208], 3 seeds (**CC return, frozen proxy, validation**) | Abstract, §7.4 | CC Stage 2 | `analysis_stage2.json` → `primary` | Table 3, Fig. 4a | ✔ archived |
 | Not robust to proxy refit; 2 of 7 criteria failed | Abstract, §7.4 | CC Stage 3 | `analysis_stage2.json` → `refit_criterion7`; `cc_ppo_report.md` | Table 3 | ✔ archived |
-| Adaptive RF, validation event windows: 0.995 → 0.945 (−0.050, CI [−0.064, −0.035]), 89 B/s (38 %) | Abstract, §7.5 | ARF | `cc_adaptive_rf/20261129_arf_full/analysis.json`, `attack_results.json` | Tables 4 and 6, Fig. 4 | ◐ bounded (adaptive RF only; one profile; simulation) |
+| Adaptive RF, validation event windows: 0.995 → 0.945 (−0.050, CI [−0.064, −0.035]), 89 B/s (38 %) | Abstract, §7.5 | ARF | `cc_adaptive_rf/20261129_arf_full/analysis.json`, `attack_results.json` | Tables 4 and 6, Fig. 5 | ◐ bounded (adaptive RF only; one profile; simulation) |
 | Almost entirely confusion between two same-vendor plugs | Abstract, §7.5 | ARF | `attack_results.json` (confusion matrices: 83/91 errors) | — | ✔ archived |
 | Not significantly larger than heuristic / P3 / P5 | Abstract, §7.5 | ARF | `analysis.json` → `secondary` (Holm) | Table 5 | ✔ archived (✖ superiority) |
 | Grounded, validated context identifies the profile in 38.9 % of held-out cases (gate 90 %) | Abstract, §7.7 | v2 Stage 2 | `llm_cc_ppo_v2/20261129_v2_ctx/metrics.json` → `representation`, `gates` | Fig. 6a | ✔ archived (✖ S2) |
@@ -78,9 +78,9 @@ Every quantitative claim in `01_manuscript/cot_obfuscate_paper.md`, mapped to it
 
 | Paper claim | Section | Experiment | Result file | Figure / table | Status |
 |---|---|---|---|---|---|
-| Table 3 (all rows) | §7.4 | CC Stages 2–3 | `analysis_stage2.json` | Table 3, Fig. 5a | ✔ archived (auto-checked) |
-| P4 privacy-first spending about 50 / 62 / 87 B/s; P3 about 25 B/s | §7.4 | CC Stage 2 | `analysis_stage2.json` → `per_profile` | Fig. 5b | ✔ archived |
-| Utility-first: all PPO below no shaping | §7.4 | CC Stage 2 | `analysis_stage2.json` → `per_profile` | Fig. 5b | ✔ archived |
+| Table 3 (all rows) | §7.4 | CC Stages 2–3 | `analysis_stage2.json` | Table 3, Fig. 4a | ✔ archived (auto-checked) |
+| P4 privacy-first spending about 50 / 62 / 87 B/s; P3 about 25 B/s | §7.4 | CC Stage 2 | `analysis_stage2.json` → `per_profile` | Fig. 4b | ✔ archived |
+| Utility-first: all PPO below no shaping | §7.4 | CC Stage 2 | `analysis_stage2.json` → `per_profile` | Fig. 4b | ✔ archived |
 
 ## §7.5 Adaptive RF
 
@@ -92,18 +92,18 @@ Every quantitative claim in `01_manuscript/cot_obfuscate_paper.md`, mapped to it
 | Table 5 secondary (Holm) | §7.5 | ARF | `analysis.json` → `secondary` | Table 5 | ✔ archived (auto-checked) |
 | Table 6 macro-F1 and overhead | §7.5 | ARF | `attack_results.json` | Table 6, Fig. 3b | ✔ archived (auto-checked) |
 | 83 / 91 P4 event errors Wemo ↔ Wemo; per-class F1 0.97 → 0.71–0.74; other devices 0.97–1.00 | §7.5 | ARF | `attack_results.json` (confusion matrices, per_class) | — | ✔ archived |
-| Spending trend (P3 28 → −0.032 … heuristic 188 → −0.061) | §7.5 | ARF | `attack_results.json` | Fig. 4 | ◐ descriptive, not pre-registered |
+| Spending trend (P3 28 → −0.032 … heuristic 188 → −0.061) | §7.5 | ARF | `attack_results.json` | Fig. 5 | ◐ descriptive, not pre-registered |
 
 ## §7.6–7.7 Trade-offs and LLM
 
 | Paper claim | Section | Experiment | Result file | Figure / table | Status |
 |---|---|---|---|---|---|
 | M4: adaptive-RF loss 2.5–5.3 points; overhead up to 78 % | §7.6 | M4 Design T | EXP-2026-11-26-ADAPT | — | ✔ log |
-| No Pareto claim | §7.6 | ARF | Table 5 (P4 − heuristic not significant) | Fig. 4 | ✔ (✖ dominance) |
+| No Pareto claim | §7.6 | ARF | Table 5 (P4 − heuristic not significant) | Fig. 5 | ✔ (✖ dominance) |
 | 25 / 54 archived outputs erroneous (author labels); examples | §7.7 | v2 | `metrics.json` → `archived_v2_content_audit`; `labels_archived_v2.yaml` | — | ◐ author labels |
 | Validator rejects 37 %; recall 60 %; 0 false rejections; S1 fragile (0.125) | §7.7 | v2 Stage 1; label audit | `metrics.json`; `llm_cc_ppo_v2_label_audit.md` §4 | Fig. 6b | ◐ author labels |
 | Held-out ID: E1 0.267, E2 0.322, E3 0.533, E4 0.389 | §7.7 | v2 Stage 2 | `metrics.json` → `representation` | Fig. 6a | ✔ archived (✖ S2) |
-| Template text: between-profile cosine 0.968–0.995 | §7.7 | v2 Stage 0 audit | `llm_cc_ppo_v2_stage0_audit.md` §2 R1 (read-only analysis, not archived as a JSON) | — | ◐ audit document only |
+| Template text (E4-T, no LLM): between-profile cosine 0.846–0.981, mean 0.918 | §7.7 | v2 Stage 2 | `metrics.json` → `representation.E4T_template_only_384.between_profile_cosine` (min 0.8463, max 0.9810, mean 0.9182) | — | ✔ archived |
 | E7: 1 / 36 vs 16 / 36; wrong-accept 0.067 vs 0.017 | §7.7 | v2 E7 | `metrics.json` → `e7`; `e7_rows.json` | — | ✔ archived (author benchmark; ✖ E7) |
 | Cost: 7.5 s per context; MiniLM 0.027 s; 638 + 87 MB | §7.7 | v2 | `metrics.json` → `cost` | — | ✔ archived |
 
@@ -119,4 +119,4 @@ Every quantitative claim in `01_manuscript/cot_obfuscate_paper.md`, mapped to it
 
 Macro-F1 reductions are always described as **fingerprinting performance in simulation**. Neither the paper nor these assets claim a formal or differential-privacy guarantee.
 
-**Note (◐ audit document only).** The between-profile cosine 0.968–0.995 of the template text was computed in a read-only Stage 0 audit run, and is recorded only in `llm_cc_ppo_v2_stage0_audit.md`, not in an archived JSON. It is reproducible with the pinned MiniLM. Before submission, consider adding an archived result file for it, or cite the audit document as its source.
+**Note (template cosine, resolved 2026-11-30).** §7.7 previously quoted 0.968–0.995, a read-only Stage 0 audit check of the v1 profile text (`render_cc_profile`) that was never archived. It now quotes the archived v2 E4-T value, 0.846–0.981 with mean 0.918 (`metrics.json` → `representation.E4T_template_only_384.between_profile_cosine`). That is the template text studied in §7.7. The v1 value is kept only in the historical `llm_cc_ppo_v2_stage0_audit.md`.

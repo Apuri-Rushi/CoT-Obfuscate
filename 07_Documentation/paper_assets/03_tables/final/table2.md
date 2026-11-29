@@ -1,4 +1,4 @@
-**Table 2.** M4 within-session test macro-F1 (%). Design M: transform seed 1101, model seeds 42–46.
+**Table 2.** M4 within-session test macro-F1 (%). Macro-F1 columns: Design M (transform seed 1101, model seeds 42–46). Window byte overhead: Design T (mean over 5 transformation seeds). For "original", the frozen and adaptive CNN values are identical by construction: no shaping is applied, so both are the M2 models evaluated on the same unshaped windows.
 
 | Windows | Condition | Adaptive RF | Frozen CNN | Adaptive CNN | Window byte overhead |
 |---|---|---:|---:|---:|---:|

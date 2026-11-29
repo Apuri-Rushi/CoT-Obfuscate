@@ -183,8 +183,8 @@
   "source": "llm_cc_ppo_v2/20261129_v2_ctx/metrics.json"
  },
  "copied_figures": {
-  "fig4_overhead_vs_adaptive_rf.png": "05_Experiments\\results\\cc_adaptive_rf\\20261129_arf_full\\plots\\fig_arf_privacy_vs_overhead.png",
-  "fig5a_cc_paired_differences.png": "05_Experiments\\results\\cc_ppo\\20261127_cc_stage2\\plots\\fig_cc_paired_differences.png",
-  "fig5b_cc_spending_by_profile.png": "05_Experiments\\results\\cc_ppo\\20261127_cc_stage2\\plots\\fig_cc_spending_by_profile.png"
+  "fig5_overhead_vs_adaptive_rf.png": "05_Experiments\\results\\cc_adaptive_rf\\20261129_arf_full\\plots\\fig_arf_privacy_vs_overhead.png",
+  "fig4a_cc_paired_differences.png": "05_Experiments\\results\\cc_ppo\\20261127_cc_stage2\\plots\\fig_cc_paired_differences.png",
+  "fig4b_cc_spending_by_profile.png": "05_Experiments\\results\\cc_ppo\\20261127_cc_stage2\\plots\\fig_cc_spending_by_profile.png"
  }
 }

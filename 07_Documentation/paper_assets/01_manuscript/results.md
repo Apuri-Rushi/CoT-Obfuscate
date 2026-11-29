@@ -33,7 +33,7 @@ Frozen results are not a privacy measure:
 
 Sources: `adaptive_obfuscation/20261126_m4_adaptive/summary.json`, `cc_adaptive_rf/20261129_arf_full/attack_results.json`.
 
-**Table 2.** M4 within-session test macro-F1 (%). Design M: transform seed 1101, model seeds 42–46.
+**Table 2.** M4 within-session test macro-F1 (%). Macro-F1 columns: Design M (transform seed 1101, model seeds 42–46). Window byte overhead: Design T (mean over 5 transformation seeds). For "original", the frozen and adaptive CNN values are identical by construction: no shaping is applied, so both are the M2 models evaluated on the same unshaped windows.
 
 | Windows | Condition | Adaptive RF | Frozen CNN | Adaptive CNN | Window byte overhead |
 |---|---|---:|---:|---:|---:|
@@ -61,13 +61,13 @@ This pattern matches the website-fingerprinting literature [5, 7].
 
 ### 7.4 CC-PPO (RQ3–RQ4)
 
-![Figure 5a](figures/fig5a_cc_paired_differences.png)
+![Figure 4a](figures/fig4a_cc_paired_differences.png)
 
-**Figure 5a.** Pre-registered CC-PPO paired return differences: validation, seed-level mean, 95 % t-CI, 3 seeds; training profiles. The last row is P4 − marginal(P4) against the refitted proxy. Source: `cc_ppo/20261127_cc_stage2/analysis_stage2.json`.
+**Figure 4a.** Pre-registered CC-PPO paired return differences: validation, seed-level mean, 95 % t-CI, 3 seeds; training profiles. The last row is P4 − marginal(P4) against the refitted proxy. Source: `cc_ppo/20261127_cc_stage2/analysis_stage2.json`.
 
-![Figure 5b](figures/fig5b_cc_spending_by_profile.png)
+![Figure 4b](figures/fig4b_cc_spending_by_profile.png)
 
-**Figure 5b.** Added bytes per second by operator profile for P3, P4, P5 and the heuristic, against each profile's budget (validation means). Held-out profiles are marked.
+**Figure 4b.** Added bytes per second by operator profile for P3, P4, P5 and the heuristic, against each profile's budget (validation means). Held-out profiles are marked.
 
 **Table 3.** CC-PPO pre-registered comparisons (CC return; validation; 3 seeds; Holm over 7 secondary tests).
 
@@ -104,13 +104,15 @@ Because the preference changes the reward, P4 > P3 shows that the agent **can us
 - 1,344 block rollouts with 0 overspend and 0 latency violations; maximum added latency 10 ms.
 - No shaping reproduces the M1 RF validation result exactly (event macro-F1 0.995, accuracy 0.996).
 
-**Table 4.** Primary result (pre-registered): P4 − no shaping, adaptive RF, validation event windows, generous/privacy-first. The PPO seed is the unit.
+**Table 4.** Primary result (pre-registered): P4 − no shaping, adaptive RF, validation event windows, generous/privacy-first. The PPO seed is the unit. Cohen's d_z from three seeds is highly unstable; interpret it alongside the CI.
 
 | Mean Δ macro-F1 | sd | 95 % t-CI (df = 2) | p | d_z | Per seed (42 / 43 / 44) |
 |---:|---:|---|---:|---:|---|
 | **−0.0498** | 0.0058 | **[−0.0642, −0.0354]** | 0.0045 | −8.58 | −0.053 / −0.054 / −0.043 |
 
 **The claim rule is satisfied**: P4 lowers adaptive-RF macro-F1 from 0.995 to 0.945, at 89.4 B/s (byte-overhead ratio 0.384).
+
+**CI scope.** The no-shaping baseline is deterministic (a single value, macro-F1 0.995), and every adaptive RF was trained with the fixed M1 seed 42. The CIs in Tables 4 and 5 therefore capture variation across the three policy replicates only, not attacker-training variance, and may be narrower than CIs that included it. Robustness of the effect to attacker-seed variation was not tested, and we do not claim it.
 
 **Table 5.** Secondary family, adaptive RF, event windows, generous/privacy-first unless stated. Holm correction over 9 tests.
 

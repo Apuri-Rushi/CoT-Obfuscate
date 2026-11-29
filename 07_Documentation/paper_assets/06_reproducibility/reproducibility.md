@@ -331,3 +331,37 @@ Requires the CC Stage 0 run (`20261127_cc_stage0`), the CC Stage 2 checkpoints (
 **Runtime:** about 26 min for rollouts (4 workers) plus about 7 min for attackers.
 
 Run: `20261129_arf_full` (smoke: `20261129_arf_smoke`).
+
+## Paper assets: what a fresh clone can and cannot regenerate
+
+A public clone of the repository contains the code, configurations, pre-registrations and the committed paper assets. It does **not** contain:
+- `05_Experiments/results/` (git-ignored). The aggregate analysis outputs are retained by the authors and are not in the public repository; see the manuscript section "Reproducibility and data availability".
+- The PingPong dataset, which is available from its authors under their Acceptable Use Agreement.
+- Processed, transformed or shaped data, trained models and checkpoints, and model weights.
+- The private device mapping (`05_Experiments/configs/private/`).
+
+### Generation scripts and their inputs
+
+| Script (run from the repository root) | Required inputs | Writes | Fresh clone |
+|---|---|---|---|
+| `07_Documentation/paper_assets/07_paper_generation/generate_paper.py` (`--split`, `--check-only`, `--figure-prefix`) | Committed only: `01_manuscript/*.md` and `02_figures/final/*.png`. Python standard library | Section files in `01_manuscript/`; `07_paper_generation/build/` | **Runs** |
+| `07_Documentation/paper_assets/07_paper_generation/make_paper_tables.py` | The manuscript, plus git-ignored archived results: `rf_baseline/20261118_m1_rf/*__*.json`, `cnn_baseline/20261119_m2_cnn/*__summary.json`, `adaptive_obfuscation/20261126_m4_adaptive/summary.json`, `cc_ppo/20261127_cc_stage2/analysis_stage2.json`, `cc_adaptive_rf/20261129_arf_full/{analysis,attack_results}.json`, `llm_cc_ppo_v2/20261129_v2_ctx/metrics.json` | `07_Documentation/paper_assets/03_tables/final/*`, `03_tables/source/table_check.json`, `05_evidence/statistical_results.md` | **Cannot run** (needs archived results) |
+| `07_Documentation/paper_assets/07_paper_generation/make_paper_figures.py` | Git-ignored archived results: the M1, M2, M4, CC Stage 2, adaptive-RF and v2 files listed above. Drawing code (committed): `07_Documentation/paper/make_paper_figures.py`, `04_Implementation/make_cc_figures.py`, `04_Implementation/make_arf_figures.py`. Identity check against the committed `07_Documentation/paper/figures/figure_data.json` | `07_Documentation/paper_assets/02_figures/final/*`, `02_figures/previews/*`, `02_figures/source/figure_data.json` | **Cannot run** (needs archived results) |
+| `07_Documentation/paper/make_paper_figures.py` (original 200-DPI snapshot) | The M1, M2, M4, adaptive-RF and v2 result files above, plus three archived plot PNGs in `cc_ppo/20261127_cc_stage2/plots/` and `cc_adaptive_rf/20261129_arf_full/plots/` | `07_Documentation/paper/figures/*` | **Cannot run** (needs archived results) |
+| `04_Implementation/make_cc_figures.py`, `04_Implementation/make_arf_figures.py` (run directly) | CC Stage 2 or adaptive-RF archived results | Plots inside the archived results folder | **Cannot run** (needs archived results) |
+| Experiments (M1–M6, CC-PPO, LLM-CC-PPO v2, adaptive RF; see `07_Documentation/reproducibility.md`) | The PingPong dataset (under its AUA); the private device mapping, rebuilt as described in `07_Documentation/reproducibility.md`, "Private device mapping"; processed data; model weights (TinyLlama GGUF, MiniLM); compute (CPU; PPO runs take hours) | `05_Experiments/results/` | **Cannot run** without the dataset, the mapping and compute |
+
+All archived-result paths are relative to `05_Experiments/results/`. Paths such as `01_manuscript/`, `02_figures/`, `03_tables/` and `07_paper_generation/` are relative to `07_Documentation/paper_assets/`.
+
+### Committed outputs (authoritative; inspect without regenerating)
+
+| Output | What it is |
+|---|---|
+| `07_Documentation/paper_assets/01_manuscript/cot_obfuscate_paper.md` | The complete manuscript, byte-identical to `07_Documentation/paper/cot_obfuscate_paper.md` |
+| `07_Documentation/paper_assets/02_figures/final/*.png` and `*.pdf` | The 7 final figures (PNG at 300 DPI, plus PDF). `01_manuscript/figures/` holds byte-identical PNG copies so that the manuscript's image links resolve |
+| `07_Documentation/paper_assets/02_figures/source/figure_data.json` | Plotted values for Figs 2, 3 and 6. **Figs 4a, 4b and 5 have source paths only**; adding their plotted values is deferred |
+| `07_Documentation/paper_assets/03_tables/final/table1–7.md` and `table1–6.csv` | The tables as in the manuscript, plus full-precision values with their source paths |
+| `07_Documentation/paper_assets/03_tables/source/table_check.json` | The cell-by-cell manuscript-vs-archive check, recorded when the archived results were available |
+| `07_Documentation/paper_assets/05_evidence/statistical_results.md`, `claim_to_evidence_mapping.md`, `evidence_inventory_and_claim_audit.md` | Full-precision statistics and the trace from each claim to its result file |
+
+A reader without the archived results can inspect and cite these committed outputs, and can re-run `generate_paper.py`. They cannot regenerate the tables or figures, or re-check them against the archive.

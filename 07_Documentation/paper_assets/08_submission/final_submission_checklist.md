@@ -21,10 +21,10 @@
 
 ## References
 
-- [ ] Decide on the proposed title correction for [1] (`04_references/citation_audit.md`, note 1).
-- [ ] Add the IEEE DOI for [3] if available; confirm the DOI for [16] on the ACM Digital Library.
-- [ ] Add software citations (sb3-contrib, the sentence-transformers model card) if the venue requires them.
-- [ ] Numbering is still [1]–[18], all cited.
+- [x] Title of [1] corrected to the NDSS 2020 title (2026-11-30; `04_references/citation_audit.md`, note 1).
+- [x] DOI for [3] added and DOI for [16] confirmed, from publisher-deposited Crossref records (2026-11-30). Optional: spot-check both on IEEE Xplore / the ACM Digital Library.
+- [x] sb3-contrib handled as its maintainers request (cite [11, 12]); the sentence-transformers model card cited as [19] (2026-11-30).
+- [x] Numbering is [1]–[23], all cited (checked 2026-11-30).
 
 ## Figures and tables
 
@@ -33,7 +33,7 @@
 
 ## Open items recorded during asset preparation
 
-- [ ] The template-text cosine 0.968–0.995 (§7.7) is sourced from the Stage 0 audit document only. Archive it as a result file, or cite the audit.
+- [x] The template-text cosine (§7.7) now cites the archived v2 E4-T value 0.846–0.981, mean 0.918 (`metrics.json`; 2026-11-30). The v1 value 0.968–0.995 remains only in the Stage 0 audit.
 - [ ] Context-output labels are single-annotator author labels; independent annotation is not done (stated as a limitation).
 - [ ] Author information: `author_information.md` placeholders.
 - [ ] Venue formatting: `formatting_guidelines.md`.
