@@ -1,0 +1,60 @@
+# Milestone 6 (D49): minimum viable LLM contextual representation pipeline + minimum validation experiment.
+# Written BEFORE any run (pre-registration of design, metrics and decision rule). Training and validation
+# blocks only; test data are never loaded. No adversarial refits (fixed round-0 proxy), single PPO seed:
+# this is a feasibility experiment, NOT Gate 5.
+
+base_config: 05_Experiments/configs/ppo_shaping.yaml        # environment / reward (D41-D47, unchanged)
+pilot_config: 05_Experiments/configs/ppo_pilot.yaml         # PPO hyperparameters (unchanged)
+episode_config: 05_Experiments/configs/ppo_gate3_revalidation.yaml   # worker count
+pilot_run_id: 20261127_m5_pilot                             # source of the training-only normaliser and P_0
+
+context:
+  # defender-known operator profile (schema: 04_Implementation/context/schema.py); one per approved budget
+  levels: {tight: 0.25, moderate: 0.5, generous: 1.0}
+  budget_window_s: 600
+  max_added_latency_ms: 50
+  mechanisms: [packet padding, timing jitter, dummy packets]
+  llm:
+    model_path: 03_Models/TinyLlama/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf
+    model_repo: TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF
+    model_revision: 52e7645ba7c309695bec7ac98f4f005b139cf465
+    model_sha256: 9fecc3b3cd76bba89d504f29b616eedf7da85b96540e490ca5824d3f7d2776a0
+    runtime: llama-cpp-python 0.3.2 (CPU wheel; 0.3.38 wheel fails with illegal instruction on this AVX2-only CPU)
+    n_ctx: 512
+    n_threads: 4
+    n_batch: 512
+    seed: 0
+    max_tokens: 64
+    temperature: 0.0
+    top_k: 1
+  encoder:
+    model_dir: 03_Models/SentenceBERT/all-MiniLM-L6-v2
+    model_repo: sentence-transformers/all-MiniLM-L6-v2
+    revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+    normalize: true
+  determinism_repeats: 3          # each description regenerated (fresh reset) and compared
+  latency_repeats: 5              # uncached timing repeats per profile (generation and encoding separately)
+
+experiment:
+  budgets: [0.25, 0.5, 1.0]       # budget level drawn uniformly per training episode
+  conditions: [none, llm, shuffled, numeric]   # none = unchanged 28-value feature-only observation
+  timesteps: 491520               # per condition: 30 rollouts x 2,048 x 8 envs; same seed 42 for all
+  proxy: proxy_r0.joblib          # training-only round-0 proxy of the pilot, frozen (no refits)
+  validation:
+    n_episodes: 48                # fixed 1,800 s validation segments (same set for every policy and budget)
+    episode_seed: 20261128
+    policy_seed: 3101             # per (episode, budget) action-sampling rng, identical for all policies
+    context_seed: 3201            # shuffled-context draw per (episode, budget)
+    references: [no_shaping, uniform_random, budget_aware_heuristic]
+    heuristic: {threshold: 0.9, action_on: 6, action_off: 0}
+    ci: 0.95
+  decision_rule: >
+    Primary: mean paired validation return difference llm - none, averaged over the three budgets per segment
+    (n = 48 segments), stochastic policies. A context benefit is reported only if its 95 % CI excludes 0 AND
+    llm - shuffled also has a CI excluding 0 (benefit is due to the information, not the extra inputs).
+    llm - numeric is reported to show whether the LLM representation adds anything over the raw setting.
+    Budget violations and latency violations are reported per policy; no claim from a policy with violations.
+
+output:
+  results_root: 05_Experiments/results/llm_context
+  checkpoints_root: 05_Experiments/checkpoints/llm_context

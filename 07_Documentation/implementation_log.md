@@ -310,3 +310,209 @@ code. No change to raw data, processed datasets, splits, Milestone 2 checkpoints
 * Activity-aware scheduler: only the approved 8-setting grid; no setting met the budget, so its
   test-set behaviour is unknown (deliberately not measured).
 * Simulation only: outbound-only shaping, assumed 10 Mbit/s link, no TCP / cross-direction effects.
+
+## 2026-11-26 — Milestone 5, Gate 2: RL environment, observations, actions and reward (D41–D46)
+
+Branch `feature/ppo-traffic-shaping` from the M4 commit `681176e`. No PPO training performed. No
+change to M1–M4 code or behaviour (all 270 earlier tests pass unchanged).
+
+**Dependencies.** A dry run without constraints resolved stable-baselines3 2.9.2, which requires
+torch >= 2.8 and would have upgraded torch 2.5.1 → 2.14.1; rejected. With torch held at 2.5.1 the
+resolver chose stable-baselines3 2.8.0 (torch >= 2.3) and gymnasium 1.2.3. Installed exactly five
+new packages (gymnasium 1.2.3, stable-baselines3 2.8.0, Farama-Notifications 0.0.6, pandas 2.3.3,
+pytz 2026.6); `pip freeze` before / after differs only by these; `pip check` clean. Pinned in
+`requirements.txt` together with the already-installed cloudpickle 3.1.3 and typing_extensions 4.16.0.
+
+| File | Content |
+|---|---|
+| `04_Implementation/rl/actions.py` | D42 action table; strict `action_spec` validation |
+| `04_Implementation/rl/observation.py` | D43 `TrafficObserver` (built from times / sizes / directions only), 28-value vector, `ObservationNormaliser` |
+| `04_Implementation/rl/shaping.py` | `make_draws` (pre-drawn, action-independent random requests), `PolicyShaper` (per-interval actions through `TrafficReplay`) |
+| `04_Implementation/rl/reward.py` | D44 components with units; `RewardConfig` |
+| `04_Implementation/rl/proxy.py` | D45 cross-fitted RF proxy; temporal folds |
+| `04_Implementation/rl/data.py` | train / val blocks with overlap assertions; reward windows; size distribution; B_ref; `load_setup` |
+| `04_Implementation/rl/environment.py` | `Session` (shared step logic), `ShapingEnv` (Gymnasium), `rollout_block`, constant / uniform / marginal-matched policies |
+| `05_Experiments/configs/ppo_shaping.yaml` | Gate 2 configuration |
+| `tests/test_rl_environment.py` | 37 tests (1 real-data) |
+| `07_Documentation/milestone5_audit.md` | Gate 1 audit, approved version |
+
+### Design notes
+
+* **One code path.** Training episodes and continuous whole-block rollouts both use `Session`;
+  evaluation (Gate 5) will use the same `PolicyShaper`.
+* **Structural leakage prevention.** A training environment receives only training blocks: the
+  packets of `[capture start, first non-train window start)` (asserted to overlap no other
+  split's window). Validation, guard and test traffic and the remote-phone captures are never
+  loaded into it. `build_blocks` refuses `split="test"`.
+* **Common random numbers.** Padding / jitter requests and dummy candidates are drawn before the
+  episode, independently of the actions, so policies differ only through their decisions;
+  the `none` action everywhere reproduces the original trace and stored window features exactly
+  (tested on synthetic and real data).
+* **Window scoring time.** A reward window is scored at the first decision time >= its end; at
+  that time its emitted content is final (anything processed later is emitted later).
+
+### Checks on real data (environment checks only; no training)
+
+* 14 training blocks (verified-device captures), 30.5 h, 88,933 packets, 1,491 reward windows;
+  14 validation blocks, 9.9 h, 480 windows. B_ref = 215.5 B/s (M4 trace-level dummy_medium: 215.3).
+* Gymnasium and SB3 `check_env` pass. Throughput: about 2,660 steps/s without proxy, about 855
+  steps/s with 500-tree proxy scoring (single process).
+* With a proxy fitted only on UNSHAPED training windows, a uniform-random policy already earns a
+  privacy term of 0.22–0.57 per episode (5 episodes): the frozen-attacker effect of M3. This is
+  why D45 requires the round-0 proxy to be trained on random-policy-shaped traffic; it is a
+  check of the reward pipeline, not a result.
+
+### Unresolved / for Gate 3
+
+* At episode start the agent's own history and rolling budget are zero; during continuous
+  evaluation they carry over from earlier traffic. This train / evaluation difference is
+  bounded by the 600 s budget window and will be examined in Gate 3.
+* Reward component magnitudes for no-shaping, random and fixed-action policies are measured at
+  Gate 3 (before any PPO run); the current weights are the approved values.
+* Gate 2 tests: 37 passed; full suite 307 passed (`05_Experiments/logs/m5_gate2_pytest.log`).
+
+## 2026-11-27 — Milestone 5, Gate 3 and corrections R1–R3 (D47)
+
+* Gate 3 tooling: `run_gate3_validation.py`, `make_gate3_tables.py`, `make_gate3_revalidation_tables.py`;
+  configs `ppo_gate3.yaml` (first run, unchanged) and `ppo_gate3_revalidation.yaml`. Added
+  `rl.environment.shaped_window_features` and `ProxyAttacker.predict`.
+* R1: `episode_s` 1,800 s (config and `RewardConfig` default). `Session(scored_from=…)` and
+  `ShapingEnv(policy_warmup_s=…)` implement an optional same-policy warm-up on real traffic (default off;
+  warm-up steps reward 0, excluded from metrics).
+* R2: `reward.budget_term(excess_now, cfg) = -kappa * (E / B_max) / episode_steps`; `step_reward` no longer takes
+  the previous excess. Session metrics add `integrated_excess_fraction_s` and `mean_excess_fraction`.
+* R3: `ProxyAttacker.fit(..., rows=…)` rejects a window in both folds and records `train_rows`;
+  `p_true` / `predict(..., rows=…)` refuse to score a window with a model trained on any version of it; the
+  environment and `unshaped_p0` always pass the original rows.
+* Tests: 45 in `tests/test_rl_environment.py` (hand-calculated R2 examples, R1 default, warm-up, R3 safeguard);
+  full suite 315 passed. Synthetic tests use 600 s episodes for speed; the 1,800 s default is tested separately.
+* Limitation: the remaining initial-state mismatch of zero-initialised episodes (first 600 s) is documented in the
+  Gate 3 report §10.5; the warm-up's effect on PPO training is untested.
+
+## 2026-11-27 — Milestone 5, Gate 4: PPO pilot (D48)
+
+* `train_ppo_pilot.py`: adversarial rounds (train → checkpoint → evaluate vs P(k−1) → refit P(k) on accumulated
+  cross-fitted data → held-out proxy check → re-evaluate vs P(k) → mismatch diagnostic → pre-registered stop
+  checks). SB3 PPO with `DummyVecEnv` + `VecMonitor`; the same model continues across rounds; after each refit
+  the new proxy is installed in every environment and all episodes restart.
+* `make_pilot_report.py`: reward curves, PPO diagnostics, action-family shares, proxy refit, actions by activity;
+  `tables.md`.
+* `run_gate3_validation.py` extended without changing Gate 3 behaviour: `ppo` policy type (argmax, or sampling
+  with the caller's seeded NumPy RNG so stochastic rollouts are reproducible), proxy file per worker pool,
+  fitted normaliser in rollouts, recent-activity log.
+* Smoke-run findings fixed before the pilot: argmax evaluation of a near-uniform policy shows one action
+  (collapse check and refit traffic moved to the stochastic policy); SB3 writes the last update's `train/*`
+  metrics only at the next dump (explicit `logger.dump` after each round).
+* Tests: 47 in `tests/test_rl_environment.py`; full suite 317 passed.
+
+## 2026-11-27 — Milestone 5, Gate 4 extension (D48.1–D48.6)
+
+* `select_checkpoint.py`: D48.3 validation selection — paired dR_context (PPO stochastic − marginal-matched built
+  from the checkpoint's own validation action frequencies, same segments and seeds), Student-t CI, eligibility
+  (0 latency violations, 0 s over budget), explicit validation-unseen check against every proxy model's training
+  rows; raw return and argmax reported but not used for selection.
+* `diagnose_reward_snr.py`: read-only D48.4 diagnostic (GAE advantage statistics, per-action advantages,
+  explained variance, window contributions, credit delay, constant actions vs P_0/P_3, context rules vs their
+  marginal-matched controls, minimal detectable effect).
+* `train_ppo_extension.py`: rebuilds the pilot refit data / proxies from recorded seeds and checks equality,
+  continuation reproducibility check, adversarial rounds 4–6 resumed from the pilot checkpoint, D48.5
+  comparisons, D48.6 stop checks (incl. stochastic budget violation), final validation selection.
+* `make_extension_report.py`: combined pilot + extension tables and plots.
+* `run_gate3_validation.py`: `activity_rule` policy; `_episodes` accepts a block key (train / val only, anything
+  else raises).
+* Tests: 4 new in `tests/test_rl_environment.py` (paired statistics, leakage detection, test-block refusal,
+  activity rule on unnormalised counts).
+* Limitation: round-4 training ran at ~380 steps/s (pilot ~1,000); cause not investigated.
+
+## 2026-11-27 — Milestone 6: minimum viable LLM context pipeline (D49)
+
+* Environment audit: Python 3.10.11, torch 2.5.1+cpu (unchanged), Intel i5-13420H (12 threads, AVX2, no
+  AVX-512), 15.7 GB RAM, no GPU, 43 GB free disk. New packages installed with every existing package pinned
+  (diff of `pip freeze`: additions only). llama-cpp-python 0.3.38 (prebuilt CPU wheel) fails at backend
+  initialisation with Windows error 0xc000001d (illegal instruction; AVX-512 build on an AVX2-only CPU);
+  0.3.2 and 0.2.90 prebuilt wheels load the model; 0.3.2 pinned.
+* Models (git-ignored `03_Models/`): TinyLlama-1.1B-Chat-v1.0 GGUF Q4_K_M (TheBloke repo revision 52e7645b,
+  file SHA-256 9fecc3b3…, 668,788,096 bytes); all-MiniLM-L6-v2 (revision 1110a243).
+* `04_Implementation/context/`: `schema.py` (operator profile; allowed fields only; forbidden-name and
+  unknown-field rejection; budget level must match an approved D44 fraction), `llm.py` (TinyLlama via
+  llama.cpp, greedy, state reset before every call, model hash verified, no template fallback),
+  `encoder.py` (MiniLM, L2-normalised 384-d), `pipeline.py` (content-addressed cache of descriptions and
+  embeddings; cache hits are flagged, latencies are never invented).
+* Determinism finding: without `reset()` two identical greedy calls gave different text (llama.cpp prompt-cache
+  reuse changes the numerical path); with `reset()` outputs are identical across calls and processes.
+* `rl/context_env.py`: `MultiBudgetContextEnv` (subclass; `ShapingEnv` and the 28-value observation are
+  unchanged): per-episode budget level, context modes none / llm / shuffled / numeric, context vector constant
+  per episode, both budget draws made in every mode so all modes share episode segments and shaping draws.
+* `build_context_embeddings.py` (real inference, determinism and latency checks) and
+  `run_context_experiment.py` (4 conditions trained in parallel, validation-only evaluation).
+* Tests: `tests/test_context_pipeline.py` (21; 20 with mock models / synthetic traces, 1 `real_model` test with
+  real TinyLlama + MiniLM inference); new pytest marker `real_model`.
+
+## 2026-11-27 — CC-PPO (D50), branch `feature/cc-ppo`
+
+* Backup before implementation: all 44 uncommitted files (byte-verified zip), the tracked diff, git status and HEAD in
+  `../CoT-Obfuscate_backups/m6_wip_<timestamp>/` (outside the repository; SHA256SUMS recorded). Branch created with
+  `git switch -c` (working tree unchanged; nothing committed or pushed).
+* Dependency: `sb3-contrib==2.8.0` (dry run with every installed package pinned: only sb3-contrib added).
+* `rl/safety.py`: remaining budget R_t, padding cost, `GuardedShaper` (event-level guard; asserts that simulator and
+  guard byte accounting agree), causal outbound-rate bound, decision-time mask. `rl/cc_env.py`: `CCSession`
+  (guarded; asserts zero excess), `CCEnv` (profiles, preference-conditioned overhead weight, projection of masked
+  requests to `none` with requested / executed logging, context modes). `context/profiles.py`: 9-profile schema,
+  structured / numeric encodings. M5 / M6 environments and reward code unchanged.
+* `build_cc_context.py` (real TinyLlama paraphrases + MiniLM + PCA + distinguishability), `stage0_cc_rewards.py`
+  (lambda calibration + analytic old-vs-new comparison), `run_cc_experiment.py` (MaskablePPO training, validation-only
+  evaluation, every control through the same safety layer, peak-memory probe), `analyse_cc.py` (paired seed-level
+  statistics, hierarchical bootstrap, Holm), `stage3_cc_refit.py` (criterion-7 proxy refit diagnostic).
+* Stage 0 revision (before any policy result): TinyLlama `max_tokens` 48 -> 128 (96 % of v1 outputs truncated before
+  the preference clause); v1 kept.
+* Tests: `tests/test_cc_safety.py` (34, incl. 18 randomised zero-overspend property cases), `tests/test_cc_analysis.py`
+  (5). One test expectation corrected during development (a zero-cost dummy step is correctly feasible at zero budget).
+* Evaluation scheduling split by profile (rng keyed by the global profile index): verified byte-identical results.
+* Post-Stage 2 fixes:
+  * `stage3_cc_refit.py`: the trajectory-identity check compared rows by position, but the source rows are ordered by profile split. The smoke run reported a false mismatch, while all 18 trajectories were identical when matched by key. The check now matches by (segment, profile). This was fixed before the full Stage 3 run.
+  * `make_cc_figures.py`: the y-axis starts at 0, and held-out profiles are labelled.
+* Results and the verdict (pre-registered criteria not met: criteria 3 and 7 fail) are in `07_Documentation/cc_ppo_report.md` and EXP-2026-11-27-CC.
+
+## 2026-11-29 — LLM-CC-PPO v2, Stages 0–2, branch `feature/llm-cc-ppo-v2`
+
+* **Backup before branching:** `../CoT-Obfuscate_backups/v2_prebranch_20261129_122458/`.
+  * Contents: 852 files (59 modified or untracked source/doc files, plus git-ignored results, checkpoints, logs and private configs); 844 MB, zipped to 190 MB.
+  * Verification: every member re-read and compared by SHA-256, 0 mismatches. A binary tracked-diff patch was also saved; its reverse-apply check passed.
+  * The branch was created with `git switch -c`. The working tree was unchanged, and nothing was committed.
+* **Stage 0 audit:** `07_Documentation/llm_cc_ppo_v2_stage0_audit.md` (read-only).
+* **New code:**
+  * `context/grounded.py`: grounded prompt with slot prefill, deterministic validator (7 categories), deterministic fallback, audit record, E7 extraction prompt, extraction validator and rule baseline.
+  * `context/corruptions.py`; `run_v2_context.py` (pilot, generate and analyse phases); `tests/test_v2_context.py` (27 tests).
+  * Nothing existing was modified apart from the documentation logs.
+* **Pilot-driven design changes** (development seeds only, before the freeze):
+  * slot prefill, because TinyLlama could not emit the slot line;
+  * first non-empty line kept, and the truncation flag applied to that line only;
+  * a minimum of 3 guidance words.
+* **Frozen hashes:** `grounded.py` a1ec3984…, `corruptions.py` 1f94551a….
+* **Limitation:** the validator is lexicon- and rule-based. Measured recall on real errors is 0.60; garbled words and paraphrased invented semantics pass.
+
+## 2026-11-29 — CC-PPO adaptive-RF privacy evaluation (approved R1–R4), branch `feature/llm-cc-ppo-v2`
+
+**New files** (nothing existing modified apart from the documentation edits listed below):
+- `04_Implementation/run_cc_adaptive_rf.py`, with three phases:
+  - *rollout:* guarded continuous sessions per instance, profile and block;
+  - *attack:* unshaped, adaptive and mixed RF;
+  - *analyse:* the pre-registered paired statistics.
+- `05_Experiments/configs/cc_adaptive_rf.yaml`.
+- `tests/test_cc_adaptive_rf.py`, 13 tests:
+  - 6 synthetic: instance matrix, seed independence, attacker isolation and determinism, leakage refusal, overhead weighting, analysis and claim rule;
+  - 7 real-data: split guard plus tampering, and guarded rollouts of all 6 policy types on 600 s block slices (zero overspend, determinism, no-shaping features identical to the unshaped features).
+- `07_Documentation/cc_adaptive_rf_feasibility.md` and `cc_adaptive_rf_preregistration.md` (frozen before the full run).
+
+**Split-isolation guard** (`split_guard`):
+- checks the block split, packet and window spans, and that window rows belong to their block's split and capture;
+- checks that no window of another split (including test, timestamps only) overlaps a block, that blocks of one capture are disjoint, and that no train/val rows are shared;
+- each attacker also asserts that no validation row is in its training data.
+
+**Reused unchanged:** `rl/data.load_setup`, `rl/cc_env.CCSession`, `rl/environment.shaped_window_features`, `run_cc_experiment._init` / `_policy`, `run_gate3_validation._rollout_features` (uniform P₀ data), `attackers/random_forest.build_model` (Milestone 1 configuration), `evaluation/metrics.classification_metrics`, `analyse_cc.t_ci` / `holm`.
+
+**Documentation corrections (approved).** In the M5-extension report (2 cells) and the M6 report (1 sentence), "test data never / not loaded" was replaced by "read from disk as part of shared files; never used, transformed or evaluated". The original line endings were kept, and the diff against the backup is limited to those lines.
+
+**Not done (R4):** adaptive CNN evaluation of PPO traffic. It needs a packet-sequence export adapter.
+
+**Tests:** full suite 421 passed (408 + 13).

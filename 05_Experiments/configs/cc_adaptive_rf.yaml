@@ -1,0 +1,43 @@
+# CC-PPO adaptive-RF privacy evaluation (approved 2026-11-29). Validation only; no PPO training; no test evaluation.
+# Historical CC-PPO configs, results and checkpoints are read-only inputs.
+experiment_family: cc_adaptive_rf
+preregistration: 07_Documentation/cc_adaptive_rf_preregistration.md
+results_root: 05_Experiments/results/cc_adaptive_rf
+cc_config: 05_Experiments/configs/cc_ppo.yaml          # base / episode / pilot configs, proxy, LLM table file
+stage0_run: 20261127_cc_stage0                         # lambda_bal (calibration.json) + cc_context_v2.json (P5 table)
+checkpoint_dir: 05_Experiments/checkpoints/cc_ppo/20261127_cc_stage2
+rf_config: 05_Experiments/configs/rf_baseline.yaml     # Milestone 1 RF: model params + seed 42, NOT tuned
+workers: 4
+
+profiles: [generous/privacy-first, tight/privacy-first, moderate/utility-first]   # R1 (fixed); primary = generous/privacy-first
+ppo_seeds: [42, 43, 44]                                # PPO seed = independent unit; reference replicates 0-2 pair with them
+
+policies:                                              # R2
+  P4: {type: maskable_ppo, mode: structured}           # CC Stage 2 checkpoints P4_s42..44
+  P5: {type: maskable_ppo, mode: llm}                  # LLM context: cc_context_v2 PCA-8, paraphrase 5 (CC evaluation context)
+  P3: {type: maskable_ppo, mode: none}
+  heuristic: {type: heuristic, threshold: 0.9, action_on: 6, action_off: 0}   # = CC budget_aware_heuristic
+  uniform: {type: uniform}                             # uniform over mask-feasible actions
+  none: {type: constant, action: 0, deterministic: true}   # no shaping (one replicate: no randomness)
+
+seeds:
+  session: 3701                                        # session draw seeds: f(3701, replicate, profile, split, block) - same for all policies
+  sampling: 3801                                       # action sampling: f(3801, replicate, profile, split, block)
+
+smoke:                                                 # engineering only; results not used for any decision
+  instance: P4_s42
+  profile: generous/privacy-first
+  train_block: 0                                       # + the validation block of the same capture
+
+analysis:
+  primary: {pair: [P4, none], profile: generous/privacy-first, kind: event, attacker: adaptive_rf}
+  secondary:                                           # Holm-Bonferroni over this family
+    - {id: P4-heuristic, pair: [P4, heuristic], profile: generous/privacy-first, kind: event, attacker: adaptive_rf}
+    - {id: P5-P4, pair: [P5, P4], profile: generous/privacy-first, kind: event, attacker: adaptive_rf}
+    - {id: P4-P3, pair: [P4, P3], profile: generous/privacy-first, kind: event, attacker: adaptive_rf}
+    - {id: P3-none, pair: [P3, none], profile: generous/privacy-first, kind: event, attacker: adaptive_rf}
+    - {id: heuristic-none, pair: [heuristic, none], profile: generous/privacy-first, kind: event, attacker: adaptive_rf}
+    - {id: P4-none_background, pair: [P4, none], profile: generous/privacy-first, kind: background, attacker: adaptive_rf}
+    - {id: P4-none_tight-privacy, pair: [P4, none], profile: tight/privacy-first, kind: event, attacker: adaptive_rf}
+    - {id: P4-none_moderate-utility, pair: [P4, none], profile: moderate/utility-first, kind: event, attacker: adaptive_rf}
+    - {id: P4-none_mixed, pair: [P4, none], profile: generous/privacy-first, kind: event, attacker: mixed_rf}

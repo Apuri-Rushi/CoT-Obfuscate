@@ -253,3 +253,81 @@ Requires everything listed for Milestone 3 (processed datasets, RF run `20261118
   protocols in parallel processes, partly concurrent with the selection run): wall-clock ≈ 8.6 h
   (within-session) and ≈ 6.7 h (remote-holdout), both including an apparent ≈ 4.7 h machine
   suspension. Selection run: per-candidate times sum to ≈ 1.4 h.
+
+## LLM context pipeline (Milestone 6, D49)
+
+Install the pinned packages without upgrading anything (see `requirements.txt`; the llama.cpp wheel must be the
+0.3.2 CPU build on AVX2-only CPUs). Download the models at the pinned revisions into the git-ignored folders:
+
+```
+python -c "from huggingface_hub import hf_hub_download; hf_hub_download('TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF', 'tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf', revision='52e7645ba7c309695bec7ac98f4f005b139cf465', local_dir='03_Models/TinyLlama')"
+python -c "from huggingface_hub import snapshot_download; snapshot_download('sentence-transformers/all-MiniLM-L6-v2', revision='1110a243fdf4706b3f48f1d95db1a4f5529b4d41', local_dir='03_Models/SentenceBERT/all-MiniLM-L6-v2')"
+```
+
+The generator verifies the GGUF SHA-256 recorded in `05_Experiments/configs/llm_context.yaml`.
+
+```
+# real TinyLlama + MiniLM inference -> 05_Experiments/results/llm_context/<id>/context.json
+.venv\Scripts\python.exe 04_Implementation\build_context_embeddings.py --run-id <context id>
+# 4-condition experiment (training blocks + validation blocks only; needs the Gate 4 pilot run 20261127_m5_pilot
+# for its training-only normaliser and round-0 proxy)
+.venv\Scripts\python.exe 04_Implementation\run_context_experiment.py --run-id <id> --context-run <context id>
+# tests (the real_model test is skipped if the model files are absent)
+.venv\Scripts\python.exe -m pytest tests\test_context_pipeline.py
+```
+
+Generation is greedy with the llama.cpp state reset before every call (required for identical outputs).
+Runs used: context `20261127_m6_context`, experiment `20261127_m6_ctx` (smoke: `20261127_m6_ctx_smoke`).
+
+## CC-PPO (D50)
+
+Requires sb3-contrib 2.8.0 (pinned in `requirements.txt`), the M6 model files, and the Gate 4 pilot run `20261127_m5_pilot` (its training-only normaliser and round-0 proxy P₀).
+
+**Uses training and validation blocks only; never test data.** The pre-registration is `07_Documentation/cc_ppo_preregistration.md`.
+
+```
+.venv\Scripts\python.exe 04_Implementation\stage0_cc_rewards.py ...      # Stage 0 calibration -> 20261127_cc_stage0
+.venv\Scripts\python.exe 04_Implementation\build_cc_context.py ...       # TinyLlama/MiniLM context (cc_context_v2.json)
+.venv\Scripts\python.exe 04_Implementation\run_cc_experiment.py --run-id <id> --stage0 20261127_cc_stage0 --configs P2 P3 P4 P5 P5s --seeds 42 43 44 --parallel 4 --include-p1
+.venv\Scripts\python.exe 04_Implementation\stage3_cc_refit.py --run-id <id3> --stage0 20261127_cc_stage0 --source-run <id> --seeds 42 43 44
+.venv\Scripts\python.exe 04_Implementation\analyse_cc.py --runs <id> --stage 2 --refit-run <id3>
+.venv\Scripts\python.exe 04_Implementation\make_cc_figures.py --run <id>
+.venv\Scripts\python.exe -m pytest tests\test_cc_safety.py tests\test_cc_analysis.py
+```
+
+**Seeds:**
+- PPO seeds: 42, 43, 44.
+- Validation: episode seed 20261128; policy-sampling seed 3401, keyed per segment and profile.
+- Stage 3: profile draw seeds 3501 + block; sampling seeds 3601 + PPO seed.
+
+**Reproducibility checks:**
+- Retraining is reproducible (`20261127_cc_smoke2`).
+- Profile-split evaluation is byte-identical to unsplit evaluation.
+
+**Integrity checks in run metadata:** each run records the git commit (dirty working tree), the config SHA-256 and the pre-registration SHA-256.
+
+**Runtime:** about 2.1 h training (4 parallel workers, CPU) plus 2.1 h evaluation for Stage 2; 45 min for Stage 3.
+
+Runs: `20261127_cc_stage0`, `_stage1`, `_stage2`, `_stage3`.
+
+## CC-PPO adaptive-RF privacy evaluation
+
+Requires the CC Stage 0 run (`20261127_cc_stage0`), the CC Stage 2 checkpoints (`05_Experiments/checkpoints/cc_ppo/20261127_cc_stage2/`) and the Gate 4 pilot run (normaliser).
+
+**Validation blocks only.** `load_setup` reads files that also contain test-period rows and packets; the split guard proves they are not used.
+
+```
+.venv\Scripts\python.exe 04_Implementation\run_cc_adaptive_rf.py --phase rollout --run-id <id> [--smoke] [--workers 4]
+.venv\Scripts\python.exe 04_Implementation\run_cc_adaptive_rf.py --phase attack  --run-id <id>
+.venv\Scripts\python.exe 04_Implementation\run_cc_adaptive_rf.py --phase analyse --run-id <id>
+.venv\Scripts\python.exe 04_Implementation\make_arf_figures.py --run <id>
+.venv\Scripts\python.exe -m pytest tests\test_cc_adaptive_rf.py
+```
+
+**Seeds:** session draws 3701 and action sampling 3801, keyed by (replicate, profile, split, block); RF seed 42 (`rf_baseline.yaml`).
+
+**Resumability:** the rollout phase skips instance–profile cells already saved under `cells/`.
+
+**Runtime:** about 26 min for rollouts (4 workers) plus about 7 min for attackers.
+
+Run: `20261129_arf_full` (smoke: `20261129_arf_smoke`).

@@ -1,0 +1,73 @@
+# CC-PPO (Constrained Context-Aware PPO; D50, approved 2026-11-27). Separate from M5 (ppo_*.yaml) and M6
+# (llm_context.yaml), which are unchanged. Training + validation blocks only; test data are never loaded.
+# Stage 0 settings are fixed here; Stage 1/2 settings are frozen in 07_Documentation/cc_ppo_preregistration.md
+# BEFORE Stage 1 is launched.
+
+base_config: 05_Experiments/configs/ppo_shaping.yaml        # environment / D44 reward components (unchanged)
+pilot_config: 05_Experiments/configs/ppo_pilot.yaml         # PPO hyperparameters (unchanged)
+episode_config: 05_Experiments/configs/ppo_gate3_revalidation.yaml   # fixed TRAINING segments (seed 20261127), workers
+pilot_run_id: 20261127_m5_pilot                             # training-only normaliser + round-0 proxy P_0 (read-only)
+proxy: proxy_r0.joblib
+
+profiles:                         # 3 budget levels x 3 preferences = 9 (context/profiles.py)
+  held_out: [moderate/balanced, generous/utility-first]     # never sampled in training
+  lambda_multiples: {privacy-first: 0, balanced: 1, utility-first: 2}
+
+calibration:                      # D50: lambda_bal from TRAINING data only, then frozen
+  rule: >
+    lambda_bal = mean privacy return / mean normalised overhead (added_bytes_per_s / B_ref) of constant
+    dummy_medium WITHOUT the safety layer, against P_0, on the 64 fixed training segments (ratio of means), i.e. the
+    weight at which the average dummy_medium byte breaks even. Frozen in <stage0 run>/calibration.json.
+  n_episodes: 64
+  policy_seed: 3301
+
+analytic_comparison:              # old vs new reward on fixed trajectories (no training)
+  n_episodes: 64                  # same 64 training segments
+  budgets: [0.25, 0.5, 1.0]
+  policies:
+    - {name: none, type: constant, action: 0}
+    - {name: pad_low, type: constant, action: 1}
+    - {name: pad_medium, type: constant, action: 2}
+    - {name: jitter_low, type: constant, action: 3}
+    - {name: jitter_medium, type: constant, action: 4}
+    - {name: dummy_low, type: constant, action: 5}
+    - {name: dummy_medium, type: constant, action: 6}
+    - {name: combined_low, type: constant, action: 7}
+    - {name: uniform_random, type: uniform}
+    - {name: budget_aware_heuristic, type: heuristic, threshold: 0.9, action_on: 6, action_off: 0}
+
+llm_context:
+  base: 05_Experiments/configs/llm_context.yaml             # model files, hashes, runtime (D49)
+  paraphrases: 6                  # per profile; 0-4 training augmentation, 5 held out (evaluation only)
+  temperature: 0.7
+  top_k: 40
+  max_tokens: 128               # v2 (Stage 0 revision, decided before any policy result): v1 used 48 and 96 % of
+                                #   outputs were truncated before the preference clause (cc_context.json kept as v1)
+  pca_components: 8               # centred PCA fitted on TRAINING profiles' paraphrases 0-4 only
+
+output:
+  results_root: 05_Experiments/results/cc_ppo
+  checkpoints_root: 05_Experiments/checkpoints/cc_ppo
+
+# ---------------------------------------------------------------------------------------------------------------
+# Stage 1 / Stage 2 (frozen with 07_Documentation/cc_ppo_preregistration.md BEFORE Stage 1; Stage 0 run
+# 20261127_cc_stage0: lambda_bal = 0.20327 (calibration.json sha256 e2d7466c...), LLM context = cc_context_v2.json
+# (sha256 6228dfca...)).
+experiment:
+  preregistration: 07_Documentation/cc_ppo_preregistration.md
+  llm_context_file: cc_context_v2.json
+  timesteps: 491520               # per run: 30 rollouts x 2,048 x 8 (as M6)
+  policies:                       # all MaskablePPO with the safety layer, pilot hyperparameters
+    P2:  {mode: none,       reward: old}     # hard enforcement, original reward (eps = 0.01), feature-only
+    P3:  {mode: none,       reward: cc}      # CC-PPO, feature-only
+    P4:  {mode: structured, reward: cc}      # CC-PPO + structured context (primary)
+    P5:  {mode: llm,        reward: cc}      # CC-PPO + TinyLlama/MiniLM context (PCA-8)
+    P5s: {mode: shuffled,   reward: cc}      # CC-PPO + LLM context of an independent profile
+  stage1: {configs: [P4], seeds: [42]}
+  stage2: {configs: [P2, P3, P4, P5, P5s], seeds: [42, 43, 44], extension_seeds: [45, 46]}
+  p1_checkpoint: 05_Experiments/checkpoints/llm_context/20261127_m6_ctx/ppo_none.zip   # historical, non-equivalent
+  validation:
+    n_episodes: 48
+    episode_seed: 20261128
+    policy_seed: 3401
+    heuristic: {threshold: 0.9, action_on: 6, action_off: 0}

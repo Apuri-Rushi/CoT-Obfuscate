@@ -4,7 +4,195 @@ Learning experiments so far: the Random Forest device-identification baseline
 (EXP-2026-11-18-RF, below), the 1D-CNN baselines, the first NON-ADAPTIVE obfuscation evaluation
 (EXP-2026-11-26-OBF) and the Milestone 4 adaptive-attacker evaluation with the validation-only
 activity-aware scheduler selection (EXP-2026-11-26-ACTSEL, EXP-2026-11-26-ADAPT). No RL or LLM
-experiments have been run.
+experiments have been run before Milestone 5; M5–M6 and CC-PPO entries are listed below.
+
+## EXP-2026-11-29-ARF — CC-PPO adaptive-RF privacy evaluation (validation only), run `20261129_arf_full`
+
+* Commands: `run_cc_adaptive_rf.py --phase rollout|attack|analyse --run-id 20261129_arf_full`, exit 0. Log `05_Experiments/logs/20261129_arf_full.log`.
+  * Pre-registration `cc_adaptive_rf_preregistration.md`, frozen before the run (sha `af5c4712…`).
+  * Smoke run `20261129_arf_smoke`: engineering only.
+* Matrix:
+  * P3, P4, P5 at seeds 42–44; heuristic and uniform with 3 replicates; no shaping;
+  * 3 profiles (generous/privacy-first primary, tight/privacy-first, moderate/utility-first);
+  * 1,344 block rollouts.
+  * Attackers: unshaped, adaptive and mixed RF (Milestone 1 configuration, seed 42, not tuned), scored on validation windows.
+* Integrity:
+  * Split guard: 0 overlap, 0 test rows used. Attacker isolation asserted.
+  * **0 steps over budget, 0 latency violations.**
+  * No shaping reproduces the M1 RF validation macro-F1 (0.995) and accuracy (0.996).
+  * Runtime: rollouts 1,543 s (4 workers), attackers 436 s; peak RSS ≤ 375 MB.
+* **Primary** (P4 − none, generous/privacy-first, adaptive RF, event macro-F1): **−0.0498, CI [−0.0642, −0.0354]**, p 0.0045. The claim rule is satisfied. P4 overhead: 89.4 B/s (38.4 %).
+* **Secondary:** only heuristic − none survives Holm (−0.061, Holm-adjusted p 0.042). Not significant after Holm:
+  * P4 − heuristic +0.011; P4 − P3 −0.018; P5 − P4 +0.004;
+  * background windows −0.001; mixed RF −0.037 (Holm-adjusted p 0.09);
+  * the tight and moderate/utility profiles.
+* **Mechanism:** 91 % of P4's event errors are wemo-plug ↔ wemo-insight-plug confusions. The unshaped (frozen) RF overstates protection (P4 0.788 against adaptive 0.945).
+* Report: `07_Documentation/cc_adaptive_rf_results.md`. Figure: `.../plots/fig_arf_privacy_vs_overhead.png`.
+* Adaptive CNN evaluation of PPO traffic was not performed (R4).
+
+## TEST-2026-11-29-ARF — regression suite before the adaptive-RF run
+
+* Command: `.venv/Scripts/python.exe -m pytest -q`
+* Result: **421 passed** (408 previous + 13 in `tests/test_cc_adaptive_rf.py`, 7 of them on real data), 60 s.
+
+## EXP-2026-11-29-V2CTX — LLM-CC-PPO v2 Stages 1–2: context reliability, representation, E7 (no PPO; no traffic data)
+
+* Pilot: `run_v2_context.py --phase pilot`, runs `20261129_v2_pilot`, `_pilot2`, `_pilot3`. Development seeds 100–102 of the training profiles only; no metric uses them.
+  * Outcome: the slot prefill and the parsing rules (pre-registration A1).
+* Generation: `--phase generate --run-id 20261129_v2_ctx`, exit 0, 2,001 s, peak RSS 689 MB.
+  * 144 grounded generations, 90 with the old prompt, 60 E7 extractions.
+  * All regenerations identical. The old prompt reproduces all 9 archived seed-5 outputs.
+* Analysis: `--phase analyse --run-id 20261129_v2_ctx`, exit 0, 30 s, 401 MB.
+  * Labels were written before the validator was run (sha `70cfd3a6…` archived, `4854a7f2…` grounded).
+* Gates (pre-registered):
+  * **S1 PASSED**: corruption recall 1.00 for all types; false rejection 0 / 27 on valid variants and 0 / 28 on real outputs.
+  * **S2 FAILED**: E4 held-out identification **0.389** (35 / 90), threshold 0.9. E1 0.267, E3 0.533; E4 accepted rate 0.630.
+  * **E7 FAILED**: wrong-accept 0.067 (threshold 0.05).
+* Other results:
+  * Recall on real labelled errors: 0.60 (grounded, 21 / 35) and 0.60 (archived, 15 / 25).
+  * E7 clear-statement correct rate: TinyLlama + validator 1 / 36; rule baseline 16 / 36.
+* Consequence: **no PPO training of E4** (pre-registered stop). Report: `07_Documentation/llm_cc_ppo_v2_stage12_results.md`.
+
+## TEST-2026-11-29-V2 — regression suite after the v2 context modules
+
+* Command: `.venv/Scripts/python.exe -m pytest -q`
+* Result: **408 passed** (381 previous + 27 in `tests/test_v2_context.py`), 14 library deprecation warnings, 69 s.
+
+## EXP-2026-11-27-CC — CC-PPO (D50): Stages 0–3 (pre-registered; report `07_Documentation/cc_ppo_report.md`)
+
+Pre-registration: `07_Documentation/cc_ppo_preregistration.md`, sha256 `884fb6be…`. Frozen before training; still identical after the analysis. No test data.
+
+* **Stage 0** — `stage0_cc_rewards.py`, run `20261127_cc_stage0`, 1,008 s, training segments only.
+  * λ_bal = 0.20327 (calibration sha `e2d7466c…`). The safety layer gives 0 overspend for every policy.
+  * Red flag: `pad_medium` is the best constant action for balanced and utility-first.
+  * LLM context v2 (`build_cc_context.py`, max_tokens 128; v1 truncated 96 % of outputs at 48 tokens):
+    2 % truncated; held-out paraphrase identification 22 % (chance 11 %).
+* **Stage 1 gate** — run `20261127_cc_stage1`, seed 42, P4 only. **PASSED.**
+  * P4 − marginal(P4) +0.0051, segment CI [+0.0026, +0.0076].
+  * 0 overspend, 0 latency violations. Training 560 s, 412 MB.
+* **Stage 2** — `run_cc_experiment.py --run-id 20261127_cc_stage2 --stage0 20261127_cc_stage0 --configs P2 P3 P4 P5 P5s --seeds 42 43 44 --parallel 4 --include-p1`.
+  * Exit 0. Training 7,676 s; evaluation 7,420 s; peak RSS ≤ 416 MB. Log `05_Experiments/logs/20261127_cc_stage2.log`.
+  * Four runs were about 3× slower because of system-wide memory paging from other applications (runtime only).
+  * Analysis: `analyse_cc.py --runs 20261127_cc_stage2 --stage 2 --refit-run 20261127_cc_stage3`.
+  * Results:
+    * primary P4 − P3 **+0.0119**, seed CI [+0.0030, +0.0208], 3/3 seeds positive;
+    * P4 − marginal(P4) +0.0042, CI [+0.0023, +0.0062], **Holm-adjusted p 0.069**;
+    * P5 − P4 −0.0122 (Holm-adjusted p 0.088); P4 − heuristic +0.0004 (p 0.86);
+    * held-out P4 − P3 −0.0024, CI includes 0;
+    * 0 overspend and 0 latency violations for every safety-layer policy;
+    * P1 (M6 PPO, no safety layer): 20,148 overspend steps.
+* **Stage 3** — `stage3_cc_refit.py --run-id 20261127_cc_stage3 --stage0 20261127_cc_stage0 --source-run 20261127_cc_stage2 --seeds 42 43 44`, exit 0, 2,666 s.
+  * Smoke run `20261127_cc_stage3_smoke` (2 segments; not a result) exposed a row-order bug in the trajectory-identity check. It was fixed to match by (segment, profile) before the full run.
+  * Rebuilt P₀ equals the frozen P₀; validation overlap 0/480; trajectories identical to Stage 2.
+  * Against the refitted proxy, P4 − marginal(P4) **+0.0017, CI [−0.0055, +0.0089]**.
+* **Verdict against the pre-registered criteria: NOT met.**
+  * Criteria 1, 2, 4 and 6 pass; criterion 5 does not discriminate.
+  * Criterion 3 fails (Holm) and criterion 7 fails (proxy refit).
+  * No LLM benefit.
+* Figures: `05_Experiments/results/cc_ppo/20261127_cc_stage2/plots/`.
+
+## TEST-2026-11-27-CC — regression suite before CC-PPO training
+
+* Command: `.venv/Scripts/python.exe -m pytest -q`
+* Result: **381 passed**. That is 342 previous, plus 34 in `tests/test_cc_safety.py` (including randomized zero-overspend property tests) and 5 in `tests/test_cc_analysis.py`.
+* The CC tests were re-run after the Stage 3 fix to the check and the figure change: 39 passed.
+
+## EXP-2026-11-27-M6CTX — Milestone 6 LLM context pipeline and minimum experiment (D49)
+
+* Context build (REAL inference): `build_context_embeddings.py --run-id 20261127_m6_context` (exit 0, 151 s;
+  log `05_Experiments/logs/20261127_m6_context.log`). TinyLlama 1.1B Chat Q4_K_M (llama-cpp-python 0.3.2, CPU,
+  greedy) + all-MiniLM-L6-v2: 3 operator profiles (budget 0.25 / 0.5 / 1.0) -> 3 descriptions -> 384-d embeddings.
+  Generation 2.9–5.6 s per profile (64 tokens, truncated at the limit), encoding 19–45 ms; regeneration and
+  re-encoding identical; cosine similarity between the three embeddings 0.965–0.987. Outputs contain a
+  hallucination ("duplex packets") and misstate the latency bound as an average.
+* Experiment: `run_context_experiment.py --run-id 20261127_m6_ctx --context-run 20261127_m6_context` (exit 0;
+  training 1,263 s, validation 443 s; log `05_Experiments/logs/20261127_m6_ctx.log`); smoke run
+  `20261127_m6_ctx_smoke` (16,384 steps, 2 segments; not a result). Conditions none / llm / shuffled / numeric,
+  PPO seed 42, 491,520 steps each, budget drawn per episode, frozen training-only round-0 proxy of the pilot;
+  validation: 48 segments × 3 budgets, stochastic policies, validation windows in proxy training data 0/480;
+  no test data.
+* Result (pre-registered rule): **context benefit not supported**. llm − none +0.0130 ± 0.0148 (95 % CI
+  [−0.0167, +0.0428]); llm − shuffled +0.1222 ± 0.0474 (driven only by the shuffled policy's budget failures at
+  b = 0.25; at b = 0.5 / 1.0 llm is slightly below shuffled); llm − numeric +0.0330 ± 0.0197 (CI includes 0);
+  llm − heuristic −0.0889 ± 0.0095. No PPO variant scales its spending with the budget (36–49 B/s at all
+  budgets); 19–22 of 48 tight-budget episodes over budget for every PPO variant (heuristic: 1). 0 latency
+  violations. Report: `07_Documentation/milestone6_llm_context_report.md`.
+
+## TEST-2026-11-27-M6 — regression suite after the LLM context pipeline
+
+* Command: `.venv/Scripts/python.exe -m pytest -q`
+* Result: **342 passed** (321 previous + 21 new in `tests/test_context_pipeline.py`, of which 1 runs real
+  TinyLlama / MiniLM inference and 20 use mocks or synthetic traces), 14 library deprecation warnings, 65 s.
+
+## EXP-2026-11-27-M5EXT — Milestone 5 Gate 4 extension (D48.1–D48.6), run `20261127_m5_ext`
+
+* Command: `train_ppo_extension.py --run-id 20261127_m5_ext` (exit 0, 5,333 s; config
+  `05_Experiments/configs/ppo_extension.yaml`; log `05_Experiments/logs/20261127_m5_ext.log`); report
+  `make_extension_report.py --run-id 20261127_m5_ext --pilot 20261127_m5_pilot --diagnostic 20261127_m5_ext_diagnostic`.
+  Preceded by smoke run `20261127_m5_ext_smoke` and the read-only SNR diagnostic `20261127_m5_ext_diagnostic` (894 s).
+* Resumed from pilot `ppo_round3.zip` (seed 42, b = 0.5, all settings frozen); planned rounds 4–6 × 999,424 steps.
+* Integrity: rebuilt pilot proxies P_0–P_3 identical; continuation reproducible; no non-finite values; 0 latency
+  violations; validation windows in proxy training data 0/480; no test data.
+* **Stopped after round 4** (pre-registered D48.6): stochastic PPO over budget (538 s max, 10/64 evaluation episodes);
+  argmax mismatch flag (budget-use diff +0.257, over-budget share diff +0.213). Rounds 5–6 not run.
+* Result (one seed, RF proxy, simulation): round-4 PPO (stochastic) − marginal-matched −0.0111 ± 0.0113 (vs P_3),
+  − heuristic −0.0496 ± 0.0124; policy drifted to dummy_medium (22.6 % stochastic, 46.4 % argmax); entropy 1.69;
+  explained variance 0.86 → 0.27.
+* Validation selection (frozen P_4, 48 segments): dR_context +0.0005 / −0.0011 / +0.0008 / −0.0132 for checkpoints
+  1–4, all CIs include 0; checkpoint 4 ineligible (1,780 s over budget); **selected checkpoint 3**.
+* Recommendation: NO-GO for Gate 5. Report: `07_Documentation/milestone5_gate4_extension_report.md`.
+
+## TEST-2026-11-27-EXT — regression suite after the Gate 4 extension code
+
+* Command: `.venv/Scripts/python.exe -m pytest -q`
+* Result: **321 passed** (317 previous + 4 new extension tests), 14 warnings (library deprecation warnings), 171 s.
+
+## EXP-2026-11-27-M5PILOT — Milestone 5 Gate 4 PPO pilot, run `20261127_m5_pilot`
+
+* Command: `train_ppo_pilot.py --run-id 20261127_m5_pilot` (exit 0, 2,306 s; config
+  `05_Experiments/configs/ppo_pilot.yaml`; log `05_Experiments/logs/20261127_m5_pilot.log`); report
+  `make_pilot_report.py --run-id 20261127_m5_pilot`. Preceded by two smoke runs. Training blocks only.
+* b = 0.5, PPO seed 42, 3 adversarial rounds × 98,304 steps (144 training episodes); evaluation on 64 fixed
+  1,800 s training segments, stochastic and argmax, against P(k−1) and the refitted P(k).
+* Integrity: PPO reproducibility (identical parameters), normaliser identical to Gate 3 re-validation, no NaN,
+  0 latency-bound violations, 0 s over budget, no stop condition, mismatch inside the Gate 3 range.
+* Result (descriptive, one seed): entropy 2.08 → 1.93; PPO (stochastic) return 0.028 / 0.020 / 0.019 vs
+  marginal-matched 0.028 / 0.018 / 0.017 (paired difference within 1.5 SE), uniform random 0.036 / 0.023 / 0.020,
+  budget-aware heuristic 0.082 / 0.073 / 0.069. Argmax policy drifts to padding (60 % in round 3).
+* Recommendation: NO-GO for the full Gate 5 campaign as configured; approve a longer pilot and decide the
+  evaluation mode and validation selection metric first. Report: `07_Documentation/milestone5_gate4_report.md`.
+
+## VAL-2026-11-27-M5G3R — Milestone 5 Gate 3 re-validation after R1–R3 (no PPO), run `20261127_m5_gate3_reval`
+
+* Command: `run_gate3_validation.py --config 05_Experiments/configs/ppo_gate3_revalidation.yaml --run-id
+  20261127_m5_gate3_reval` (exit 0, 2,904 s; log `05_Experiments/logs/20261127_m5_gate3_reval.log`); tables:
+  `make_gate3_revalidation_tables.py --before 20261127_m5_gate3 --after 20261127_m5_gate3_reval`. Training blocks only.
+* Same seeds / policies / 64 episodes as the first run; episodes 1,800 s (R1); time-integrated budget penalty (R2);
+  union round-0 proxy with per-window folds (R3); warm-up variant measured in the mismatch phase.
+* No shaping exactly 0 (64/64); 0 latency-bound violations; labels shuffled → observations identical; fresh-process
+  re-runs and proxy refit identical; 0 windows with conflicting folds.
+* Round-0 proxy on unshaped event windows: 0.942 → 0.990 (unshaped-trained reference 0.994).
+* Mismatch (continuous − episode): budget use reduced by about two-thirds; the budget-aware heuristic's privacy
+  shortfall 14–22 % → 2.5–5 % (within noise), confined to the first 600 s; the same-policy warm-up removes it.
+* Recommendation: GO for the Gate 4 pilot with conditions (mismatch check per checkpoint; padding-exploitation
+  monitoring). Report: `07_Documentation/milestone5_gate3_report.md` §10.
+
+## VAL-2026-11-27-M5G3 — Milestone 5 Gate 3: environment and reward validation (no PPO), run `20261127_m5_gate3`
+
+* Command: `run_gate3_validation.py --run-id 20261127_m5_gate3` (exit 0, 1,237 s; config
+  `05_Experiments/configs/ppo_gate3.yaml`; log `05_Experiments/logs/20261127_m5_gate3.log`).
+  Training blocks only; no validation or test data read. Preceded by a 2-episode smoke run.
+* 64 fixed training segments × (no shaping, uniform random, marginal example, 8 constant actions,
+  budget-aware heuristic) × budgets 0.25 / 0.5 / 1.0 × B_ref; round-0 proxy on uniform-random-shaped
+  training windows (cross-fitted); continuous-vs-episode mismatch on the same segments.
+* No shaping: return exactly 0 in 64/64 episodes. 0 latency-bound violations. Labels shuffled:
+  observations identical (real data). Cross-fitting: in-fold accuracy 1.000 vs held-out 0.952 /
+  0.896 (event / background).
+* Issues: zero-initialised episodes understate the budget state (≈ half) and violations (up to 12×);
+  the incremental budget penalty is noise-driven in continuous operation; round-0 proxy biased on
+  unshaped traffic (event acc 0.942 vs 0.994); RF proxy credits padding (risk).
+* Recommendation: NO-GO for the PPO pilot until corrections R1–R3 are approved and re-validated.
+  Full report: `07_Documentation/milestone5_gate3_report.md`.
 
 ## EXP-2026-11-26-ACTSEL — activity-aware dummy scheduler selection (validation only), run `20261126_m4_actsel`
 

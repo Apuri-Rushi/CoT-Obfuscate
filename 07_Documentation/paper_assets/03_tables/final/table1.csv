@@ -1,0 +1,5 @@
+protocol,windows,n,rf_accuracy,rf_macro_f1,cnn_macro_f1_mean,cnn_macro_f1_sd,source
+within_session,event,278,0.9748201438848921,0.9671962024903202,0.9435862518590064,0.015439808021390063,rf_baseline/20261118_m1_rf/within_session__event.json; cnn_baseline/20261119_m2_cnn/within_session__summary.json
+within_session,background,214,0.9158878504672897,0.9109166599542153,0.8869171633863211,0.0063899612328602905,rf_baseline/20261118_m1_rf/within_session__background.json; cnn_baseline/20261119_m2_cnn/within_session__summary.json
+remote_holdout,event,600,1.0,1.0,0.9351948590699445,0.06983469167773308,rf_baseline/20261118_m1_rf/remote_holdout__event.json; cnn_baseline/20261119_m2_cnn/remote_holdout__summary.json
+remote_holdout,background,499,0.8897795591182365,0.8805461293743372,0.940065769201387,0.05256969258671567,rf_baseline/20261118_m1_rf/remote_holdout__background.json; cnn_baseline/20261119_m2_cnn/remote_holdout__summary.json

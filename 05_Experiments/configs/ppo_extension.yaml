@@ -1,0 +1,57 @@
+# Milestone 5, Gate 4 EXTENSION (decisions D48.1-D48.6, approved 2026-11-27). Continues the Gate 4 pilot
+# (run 20261127_m5_pilot, checkpoint ppo_round3.zip, proxy P_3) for three more adversarial rounds.
+# NOT Gate 5: one budget, one seed. Frozen environment / reward / PPO hyperparameters (ppo_pilot.yaml).
+
+pilot_config: 05_Experiments/configs/ppo_pilot.yaml        # PPO hyperparameters, budget, seeds of the pilot
+pilot_run_id: 20261127_m5_pilot
+resume_checkpoint: ppo_round3.zip                           # in checkpoints_root/<pilot_run_id>/
+resume_seed: 42                                             # PPO seed retained; re-applied with set_random_seed at resume
+
+rounds: [4, 5, 6]
+timesteps_per_round: 999424      # 61 rollouts x 2,048 x 8 (~1,000,000, D48.1)
+
+evaluation:                       # D48.2 / D48.5: stochastic = PRIMARY; argmax reported separately, never pooled
+  n_episodes: 64                  # the same fixed 1,800 s training segments as the pilot
+  policies: [no_shaping, uniform_random, budget_aware_heuristic]   # + PPO stochastic, PPO argmax, marginal-matched
+
+validation:                       # D48.3 checkpoint selection (validation blocks ONLY used here)
+  metric: delta_R_context         # mean paired (PPO stochastic - marginal-matched) validation return
+  n_episodes: 48                  # fixed 1,800 s segments of the 14 validation blocks
+  episode_seed: 20261128
+  checkpoints: [1, 2, 3, 4, 5, 6] # pilot rounds 1-3 and extension rounds 4-6
+  proxy: final                    # ONE frozen training-only proxy (the last refitted P_k) scores every checkpoint
+  marginal_from: validation_ppo_actions   # control uses the checkpoint's stochastic action frequencies on the same segments
+  eligibility:                    # constraint enforcement (D48.3): a checkpoint is eligible only if its stochastic
+    latency_violations: 0         #   policy has 0 latency-bound violations and 0 s over budget on validation
+    seconds_over_budget: 0
+  ci: 0.95                        # Student-t interval of the paired difference
+
+diagnostics:                      # D48.4 (read-only; no reward / config / PPO change)
+  checkpoint_round: 3             # pilot checkpoint analysed
+  proxy_round: 2                  # the proxy that checkpoint was trained against
+  n_episodes: 32                  # training segments (first 32 of the fixed set) for advantage statistics
+  gamma: 0.99
+  gae_lambda: 0.95
+  constant_actions_vs_proxy_rounds: [0, 3]
+  context_rules:                  # hand-made context-dependent rules, each paired with its marginal-matched control
+    - {name: budget_aware_heuristic, type: heuristic, threshold: 0.9, action_on: 6, action_off: 0}
+    - {name: activity_rule, type: activity_rule, min_pkts: 3, action_on: 6, action_off: 0}
+
+reproducibility:
+  steps: 16384                    # two continuations from the same checkpoint and seed must give identical parameters
+  rebuild_pilot_proxies: true     # regenerate pilot refit data from recorded seeds; rebuilt P_1..P_3 must equal saved ones
+
+stop:                             # pilot thresholds retained (ppo_pilot.yaml), plus the D48.6 budget condition
+  latency_violations: 0           # > 0 in any PPO evaluation -> stop
+  budget_violation_seconds: 0     # > 0 s over budget for the PRIMARY (stochastic) PPO policy in evaluation -> stop
+  collapse_action_share: 0.99     # stochastic policy (training episodes or stochastic evaluation)
+  severe_deterioration_se: 2.0    # post-refit PPO stochastic return < 0 by more than 2 SE
+mismatch_flags:                   # Gate 3 noise range (unchanged from the pilot)
+  privacy_rel: 0.05
+  privacy_se: 2.0
+  budget_use_abs: 0.16
+  over_budget_share_abs: 0.09
+
+output:
+  results_root: 05_Experiments/results/ppo_shaping
+  checkpoints_root: 05_Experiments/checkpoints/ppo_shaping

@@ -1,0 +1,47 @@
+# Milestone 5, Gate 3 RE-VALIDATION after corrections R1-R3 (approved 2026-11-27). NO PPO training.
+# Same seeds, policies and episode count as ppo_gate3.yaml (run 20261127_m5_gate3, kept unchanged);
+# episodes are now 1,800 s (R1) and start >= 660 s into a block so that the warm-up variant fits.
+# All experiments use TRAINING blocks only. Validation and test data are not used.
+
+base_config: 05_Experiments/configs/ppo_shaping.yaml
+
+seeds:
+  proxy_data: 1201          # uniform-random rollouts over the training blocks -> round-0 proxy + normaliser
+  proxy_check: 1202         # independent rollouts for the held-out-fold proxy check
+  episodes: 20261127        # fixed episode set (block, start time, per-episode draw seed)
+  policy: 1301              # action randomness of the random policies
+
+n_episodes: 64              # the same 64 training-block segments (1,800 s) for every policy and budget
+workers: 8
+
+policies:                   # evaluated with every budget in ppo_shaping.yaml reward.budget_fractions
+  - {name: no_shaping, type: constant, action: 0}
+  - {name: uniform_random, type: uniform}
+  # Marginal-matched mechanism check. The real baseline uses the action frequencies of the trained
+  # PPO policy (Gate 5). Before PPO exists, this fixed, pre-specified distribution exercises the
+  # same code path: half the time no shaping, the rest split between the two dummy rates.
+  - {name: marginal_example, type: marginal, probs: [0.5, 0, 0, 0, 0, 0.25, 0.25, 0]}
+  - {name: const_none, type: constant, action: 0}
+  - {name: const_pad_low, type: constant, action: 1}
+  - {name: const_pad_medium, type: constant, action: 2}
+  - {name: const_jitter_low, type: constant, action: 3}
+  - {name: const_jitter_medium, type: constant, action: 4}
+  - {name: const_dummy_low, type: constant, action: 5}
+  - {name: const_dummy_medium, type: constant, action: 6}
+  - {name: const_combined_low, type: constant, action: 7}
+
+# Diagnostic only (training/evaluation mismatch): an OBSERVATION-DEPENDENT rule. Uses dummy_medium
+# while its rolling budget use (observation index 19) is below the threshold, otherwise no shaping.
+diagnostic_policy: {name: budget_aware_heuristic, type: heuristic, threshold: 0.9, action_on: 6, action_off: 0}
+
+mismatch:
+  policies: [uniform_random, marginal_example, const_dummy_medium, budget_aware_heuristic]
+  policy_warmup_s: 600.0    # R1 investigation: same-policy warm-up variant (unscored) before the scored segment
+
+reproducibility:            # phase R: re-run in fresh processes, must be identical
+  policies: [uniform_random, budget_aware_heuristic]
+  budget: 0.5
+  n_episodes: 8
+
+output:
+  results_root: 05_Experiments/results/ppo_shaping   # git-ignored

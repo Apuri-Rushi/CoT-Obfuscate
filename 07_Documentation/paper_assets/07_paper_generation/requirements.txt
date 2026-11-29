@@ -1,0 +1,6 @@
+# Paper-generation workflow only (figures, tables, manuscript assembly). Versions as installed in the project .venv.
+# generate_paper.py needs the Python standard library only.
+# make_paper_figures.py / make_paper_tables.py also import project code (07_Documentation/paper, 04_Implementation)
+# and read archived results under 05_Experiments/results/ (not included in paper_assets).
+numpy==2.2.6
+matplotlib==3.10.0
