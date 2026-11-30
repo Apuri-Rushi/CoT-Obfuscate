@@ -19,11 +19,11 @@ Devices are highly identifiable from 30 s windows, especially event windows. The
 
 ### 7.2 Frozen versus adaptive attackers (RQ2)
 
-**Frozen attackers.** Fixed defences cut frozen-attacker accuracy. In the within-session event setting, medium-rate dummy injection (`dummy_medium`, 0.5 per s) lowers frozen RF accuracy from 97.5 % to 63.3 % and frozen CNN accuracy from 95.6 % to 54.2 %, at 38.0 % window byte overhead (M3).
+**Frozen attackers.** Fixed defences cut frozen-attacker accuracy. In the within-session event setting, medium-rate dummy injection (`dummy_medium`, 0.5 per s) lowers frozen RF **accuracy** from 97.5 % to 63.3 % and frozen CNN **accuracy** (mean of 5 seeds) from 95.6 % to 54.2 % (M3; Tables 1–2 report macro-F1), at 38.0 % window byte overhead (M3, one transformation seed). M4 Design T repeats the same transformation with five other transformation seeds and gives 38.7–40.4 % (mean 39.1 %, Table 2); the difference reflects only the random dummy draws.
 
 Frozen results are not a privacy measure:
 - Padding lowered RF accuracy but not CNN accuracy.
-- In one remote background setting, padding *raised* frozen CNN accuracy from 94.3 % to 98.9 %.
+- In one remote background setting (`pad_block_high`), padding *raised* frozen CNN accuracy (mean of 5 seeds) from 94.3 % to 98.9 %.
 
 ![Figure 3](figures/fig3_frozen_vs_adaptive.png)
 
@@ -93,6 +93,7 @@ This pattern matches the website-fingerprinting literature [5, 7].
 - **Criterion 7 failed:** the gain over the marginal control vanishes against a refitted proxy.
 - **No generalisation** to held-out profiles.
 - **Utility-first profiles:** every PPO policy scored below "no shaping", meaning none learned to stay idle.
+- **Heuristic comparison.** On CC return, the budget-aware heuristic significantly outperformed the feature-only PPO (P3 − heuristic = −0.0115, CI [−0.0141, −0.0089], Holm p 0.019). P4 was not significantly different from the heuristic (+0.0004, CI [−0.0094, +0.0102], Holm p 0.863); equivalence was not tested. Structured context therefore brought PPO level with a simple rule on this metric, not beyond it.
 
 Because the preference changes the reward, P4 > P3 shows that the agent **can use** context. It is not evidence of a novel context benefit.
 
@@ -141,7 +142,8 @@ Because the preference changes the reward, P4 > P3 shows that the agent **can us
 
 **Interpretation:**
 1. **The frozen-type RF strongly overstates protection.** Unshaped-RF F1 against P4 is 0.788, against 0.945 for the adaptive RF; for the heuristic, 0.662 against 0.934. This repeats M4.
-2. **The remaining reduction is narrow.** **83 of P4's 91 event-window errors are confusions between wemo-plug and wemo-insight-plug** (per-class F1 0.97 → 0.71–0.74). The other nine devices stay at F1 0.97–1.00, so device type and vendor remain identifiable. The heuristic has the same error pattern.
+2. **The remaining reduction is narrow.** Pooled over the three evaluated profiles and three seeds, **83 of P4's 91 adaptive-RF event-window errors are confusions between wemo-plug and wemo-insight-plug** (generous/privacy-first 31 of 34; tight/privacy-first 32 of 34; moderate/utility-first 20 of 23). In the primary generous/privacy-first profile, the per-class F1 of the two Wemo plugs falls from 0.97 to 0.71–0.74 (seed means), while the other nine devices stay at F1 0.97–1.00, so device type and vendor remain identifiable. The heuristic shows the same pattern (generous/privacy-first: 38 of 41 errors).
 3. **No evidence that PPO or context beats simpler shaping.** P4 − P3, P4 − heuristic and P5 − P4 are all non-significant after Holm. Descriptively, the reduction rises with spending (P3 28 B/s: −0.032; uniform 44: −0.037; P5 47: −0.045; P4 89: −0.050; heuristic 188: −0.061). This relation was not a pre-registered test.
-4. **No effect on background windows.** Under the mixed attacker, the effect is −0.037 and not significant after Holm.
+4. **No detectable effect on background windows.** P4 − no shaping on background windows is −0.0011 (CI [−0.0452, +0.0430], Holm p 1.000).
+5. **Mixed attacker.** On event windows, against the mixed RF, P4 − no shaping is −0.0373 (CI [−0.0545, −0.0201]); it is not significant after Holm (p 0.090).
 

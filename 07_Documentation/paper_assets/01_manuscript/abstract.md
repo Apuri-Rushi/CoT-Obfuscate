@@ -1,6 +1,4 @@
-# CoT-Obfuscate: An Empirical Study of Context-Aware Reinforcement Learning for Budget-Constrained IoT Traffic Fingerprint Obfuscation
-
-*B.Tech Project report. Draft, 2026-11-29.*
+# Budget-Guarded Adaptive Traffic Obfuscation for IoT Privacy: A Reinforcement Learning Approach
 
 All results are from simulation on the PingPong IoT dataset. Every number is traceable to an archived run listed in `evidence_inventory_and_claim_audit.md`.
 
@@ -21,7 +19,7 @@ Smart-home devices can be identified from the size and timing of their encrypted
 The main confirmatory experiments were pre-registered.
 
 **Findings.**
-- **Fixed defences.** They lower frozen-attacker accuracy substantially. Attackers retrained on shaped traffic recover most of it: within-session event macro-F1 with medium-rate dummies is 0.466 for the frozen CNN against 0.923 for the adaptive CNN.
+- **Fixed defences.** They substantially lower the macro-F1 of frozen attackers, but attackers retrained on shaped traffic recover most of it: within-session event macro-F1 with medium-rate dummies is 0.466 for the frozen CNN against 0.923 for the adaptive CNN.
 - **Safety layer.** It kept every guarded policy at zero budget overspend.
 - **Structured context.** It raised CC-PPO return against the frozen proxy (P4 − P3 = +0.0119, 95 % CI [+0.0030, +0.0208], 3 seeds). The gain was not robust to a proxy refit, and two of seven pre-registered success criteria failed.
 - **Adaptive RF.** On validation event windows, the structured-context policy lowered device-identification macro-F1 from 0.995 to 0.945 (−0.050, CI [−0.064, −0.035]) at 89 B/s (38 %) session byte overhead. This reduction is almost entirely confusion between two same-vendor plugs. It is not significantly larger than that of a budget-aware heuristic, the feature-only PPO, or the LLM-context PPO.

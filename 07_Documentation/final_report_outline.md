@@ -4,7 +4,7 @@ Date: 2026-11-29.
 
 **Status:** outline only. Every number quoted here is taken from an archived run or report named next to it. Nothing new has been computed. Sections marked **[pending]** depend on experiments that have not been approved or run.
 
-**Working title:** *Context-aware reinforcement learning for budget-constrained IoT traffic-fingerprint obfuscation: a pre-registered evaluation with negative results.*
+**Title:** *Budget-Guarded Adaptive Traffic Obfuscation for IoT Privacy: A Reinforcement Learning Approach* (adopted 2026-11-30; earlier working title: *Context-aware reinforcement learning for budget-constrained IoT traffic-fingerprint obfuscation: a pre-registered evaluation with negative results*).
 
 ## 1. Introduction and research objectives
 

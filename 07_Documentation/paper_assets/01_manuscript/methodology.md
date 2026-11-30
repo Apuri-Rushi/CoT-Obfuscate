@@ -34,7 +34,7 @@ A passive on-path observer sees the shaped packet trace of one device (sizes, di
 
 It never sees labels, device identities or future packets.
 
-**Metrics.** Accuracy and macro-F1 measure **fingerprinting performance in simulation**. They are not a formal privacy guarantee, and no differential privacy is implemented.
+**Metrics.** **Macro-F1** (the unweighted mean of per-class F1) is the primary metric throughout; accuracy is reported only where explicitly labelled. Both measure **fingerprinting performance in simulation**. They are not a formal privacy guarantee, and no differential privacy is implemented.
 
 ---
 
@@ -47,7 +47,7 @@ It never sees labels, device identities or future packets.
 - *Online:* a replay simulator feeds 28 causal features (plus context) to a MaskablePPO policy with 8 actions. The safety layer masks infeasible actions and refuses any event that would overspend.
 - *Evaluation:* attackers score the shaped validation windows.
 
-**Simulator and actions.** The replay simulator applies 8 discrete actions at 1 s decisions: none; padding (low, medium); jitter (low, medium); dummy packets (low, medium); combined. The added latency is bounded (50 ms). Budgets are defined against B_ref = 215.5 B/s, averaged over a trailing 600 s window.
+**Simulator and actions.** The replay simulator applies 8 discrete actions at 1 s decisions: none; padding (low, medium); jitter (low, medium); dummy packets (low, medium); combined. The added latency is bounded (50 ms). Budgets are defined against B_ref = 215.5 B/s, the training-data added-bytes rate of constant `dummy_medium` (0.5 dummies per second), averaged over a trailing 600 s window.
 
 **Reward (CC-PPO).** Privacy term − λ(ω) × normalised overhead, where:
 - the privacy term is the reduction in the proxy's true-class probability;
@@ -94,13 +94,18 @@ It never sees labels, device identities or future packets.
 
   | Policy | Reward | Context |
   |---|---|---|
-  | P2 | old reward | none |
+  | P2 | original M5 reward | none |
   | P3 | CC reward | none |
   | P4 | CC reward | structured |
   | P5 | CC reward | LLM |
   | P5s | CC reward | shuffled LLM |
 
 - **Controls**, all through the same safety layer: marginal(X), which uses X's action frequencies drawn independently; uniform-feasible; a budget-aware heuristic (`dummy_medium` while budget use < 0.9, otherwise `none`); and no shaping.
+- **Definitions:**
+  - **Original M5 reward (P2).** The per-step sum of a privacy term (reduction in the proxy's true-class probability), a budget penalty on increments of budget excess (κ = 10), a waste term (ε = 0.01 per full episode of constant `dummy_medium` bytes), a latency term (λ_L = 0.01 per 10 ms mean added latency) and a latency-violation term (c_v = 1), with no operator preference. The CC reward replaces the overhead terms with the preference-weighted term of §5.
+  - **marginal(X).** X's executed-action frequencies per profile, drawn independently at each step, restricted to the feasible actions and renormalised: it matches X's action mix but has no state dependence.
+  - **Uniform-feasible.** Uniform choice among the actions that the level-1 mask allows at each step.
+  - **Validation segments.** 48 segments of 1,800 s each, drawn from the 14 validation blocks with a fixed seed (20261128) and shared by every policy and control.
 - **Evaluation:** 48 validation segments × 9 profiles, stochastic masked actions.
 - **Statistics:** paired by (segment, profile), with the **seed as the independent unit**; seed-level Student-t CIs (df = 2); Holm correction [18] over 7 secondary tests.
 - **Stage 3:** refitted the proxy once on P4-shaped training traffic.

@@ -49,7 +49,7 @@ Source: `llm_cc_ppo_v2/20261129_v2_ctx/metrics.json`.
 - The models occupy 638 MB + 87 MB.
 - Generation is offline, so the per-decision cost is zero.
 
-**Answer to RQ5.** With TinyLlama 1.1B in this design, LLM context was **less informative than a 7-d structured vector, less reliable, and costlier**. Data-processing considerations also cap it: grounded LLM context derived from a configuration cannot carry more information than that configuration. These conclusions concern this model and this design. Larger models and constrained decoding were not tested.
+**Answer to RQ5.** With TinyLlama 1.1B in this design, LLM context was **less informative than a 7-d structured vector, less reliable, and costlier**. Because the grounded context is generated from the configuration alone, it cannot carry more information about the operator profile than the configuration itself (data-processing inequality); at best it re-encodes that information, and in practice it lost part of it. These conclusions concern this model and this design. Larger models and constrained decoding were not tested.
 
 ---
 
@@ -65,6 +65,7 @@ Source: `llm_cc_ppo_v2/20261129_v2_ctx/metrics.json`.
 | PPO beats its marginal-matched control (M5) | **Not supported** (NO-GO) |
 | LLM context improves PPO (M6) | **Not supported** |
 | CC-1 zero overspend; CC-2 no latency violations; CC-4 P4 − P3 > 0; CC-6 sign consistency | Supported |
+| CC-5 overhead within budget | **Not discriminating** (guaranteed by the safety layer) |
 | CC-3 P4 > marginal (Holm); CC-7 survives proxy refit; CC LLM rule P5 > P4 | **Not supported** |
 | v2 S1 validator gate | Supported under author labels; **fragile** |
 | v2 S2 representation gate; v2 E7 extraction safety | **Not supported** |

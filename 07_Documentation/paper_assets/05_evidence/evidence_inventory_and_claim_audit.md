@@ -113,7 +113,7 @@ The dataset is the same for all experiments: the PingPong local-phone/standalone
   - P4 − none **−0.0498**, CI [−0.0642, −0.0354], p 0.0045, d_z −8.58 (claim rule met). P4 overhead 89.4 B/s (0.384).
   - Only heuristic − none survives Holm: −0.0608, adjusted p 0.042.
   - P4 − P3 −0.0175 (adjusted p 0.46); P4 − heuristic +0.0110 (0.56); P5 − P4 +0.0042 (1.0); background −0.0011; mixed −0.0373 (0.090).
-  - 83 of 91 P4 event errors are Wemo ↔ Wemo confusions.
+  - 83 of 91 P4 event errors are Wemo ↔ Wemo confusions, **pooled over the three evaluated profiles** (generous/privacy-first 31 of 34; tight/privacy-first 32 of 34; moderate/utility-first 20 of 23). Generous/privacy-first per-class F1 (seed means): wemo-plug 0.713 and wemo-insight-plug 0.740, against 0.973 and 0.974 without shaping; the other nine devices 0.973–1.000.
   - 0 overspend, 0 latency violations. No shaping = M1 validation result (0.995).
 - **Limitations:** n = 3; fixed RF seed; 266 event windows; within-session only; no adaptive CNN.
 - **Sources:** `cc_adaptive_rf/20261129_arf_full/{analysis,attack_results}.json`; `cc_adaptive_rf_results.md`; `cc_adaptive_rf_preregistration.md`.

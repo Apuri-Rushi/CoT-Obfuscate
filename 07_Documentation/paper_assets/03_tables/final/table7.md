@@ -8,6 +8,7 @@
 | PPO beats its marginal-matched control (M5) | **Not supported** (NO-GO) |
 | LLM context improves PPO (M6) | **Not supported** |
 | CC-1 zero overspend; CC-2 no latency violations; CC-4 P4 − P3 > 0; CC-6 sign consistency | Supported |
+| CC-5 overhead within budget | **Not discriminating** (guaranteed by the safety layer) |
 | CC-3 P4 > marginal (Holm); CC-7 survives proxy refit; CC LLM rule P5 > P4 | **Not supported** |
 | v2 S1 validator gate | Supported under author labels; **fragile** |
 | v2 S2 representation gate; v2 E7 extraction safety | **Not supported** |

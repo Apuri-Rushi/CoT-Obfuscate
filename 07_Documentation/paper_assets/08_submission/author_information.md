@@ -2,6 +2,7 @@
 
 | Field | Value |
 |---|---|
+| Paper title | Budget-Guarded Adaptive Traffic Obfuscation for IoT Privacy: A Reinforcement Learning Approach |
 | Author(s) | [Name(s)] |
 | Affiliation | [Department, institute] |
 | Supervisor(s) | [Name(s)] |

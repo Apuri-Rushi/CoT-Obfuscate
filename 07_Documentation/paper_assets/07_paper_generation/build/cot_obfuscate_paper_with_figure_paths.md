@@ -1,6 +1,4 @@
-# CoT-Obfuscate: An Empirical Study of Context-Aware Reinforcement Learning for Budget-Constrained IoT Traffic Fingerprint Obfuscation
-
-*B.Tech Project report. Draft, 2026-11-29.*
+# Budget-Guarded Adaptive Traffic Obfuscation for IoT Privacy: A Reinforcement Learning Approach
 
 All results are from simulation on the PingPong IoT dataset. Every number is traceable to an archived run listed in `evidence_inventory_and_claim_audit.md`.
 
@@ -21,7 +19,7 @@ Smart-home devices can be identified from the size and timing of their encrypted
 The main confirmatory experiments were pre-registered.
 
 **Findings.**
-- **Fixed defences.** They lower frozen-attacker accuracy substantially. Attackers retrained on shaped traffic recover most of it: within-session event macro-F1 with medium-rate dummies is 0.466 for the frozen CNN against 0.923 for the adaptive CNN.
+- **Fixed defences.** They substantially lower the macro-F1 of frozen attackers, but attackers retrained on shaped traffic recover most of it: within-session event macro-F1 with medium-rate dummies is 0.466 for the frozen CNN against 0.923 for the adaptive CNN.
 - **Safety layer.** It kept every guarded policy at zero budget overspend.
 - **Structured context.** It raised CC-PPO return against the frozen proxy (P4 − P3 = +0.0119, 95 % CI [+0.0030, +0.0208], 3 seeds). The gain was not robust to a proxy refit, and two of seven pre-registered success criteria failed.
 - **Adaptive RF.** On validation event windows, the structured-context policy lowered device-identification macro-F1 from 0.995 to 0.945 (−0.050, CI [−0.064, −0.035]) at 89 B/s (38 %) session byte overhead. This reduction is almost entirely confusion between two same-vendor plugs. It is not significantly larger than that of a budget-aware heuristic, the feature-only PPO, or the LLM-context PPO.
@@ -147,7 +145,7 @@ A passive on-path observer sees the shaped packet trace of one device (sizes, di
 
 It never sees labels, device identities or future packets.
 
-**Metrics.** Accuracy and macro-F1 measure **fingerprinting performance in simulation**. They are not a formal privacy guarantee, and no differential privacy is implemented.
+**Metrics.** **Macro-F1** (the unweighted mean of per-class F1) is the primary metric throughout; accuracy is reported only where explicitly labelled. Both measure **fingerprinting performance in simulation**. They are not a formal privacy guarantee, and no differential privacy is implemented.
 
 ---
 
@@ -160,7 +158,7 @@ It never sees labels, device identities or future packets.
 - *Online:* a replay simulator feeds 28 causal features (plus context) to a MaskablePPO policy with 8 actions. The safety layer masks infeasible actions and refuses any event that would overspend.
 - *Evaluation:* attackers score the shaped validation windows.
 
-**Simulator and actions.** The replay simulator applies 8 discrete actions at 1 s decisions: none; padding (low, medium); jitter (low, medium); dummy packets (low, medium); combined. The added latency is bounded (50 ms). Budgets are defined against B_ref = 215.5 B/s, averaged over a trailing 600 s window.
+**Simulator and actions.** The replay simulator applies 8 discrete actions at 1 s decisions: none; padding (low, medium); jitter (low, medium); dummy packets (low, medium); combined. The added latency is bounded (50 ms). Budgets are defined against B_ref = 215.5 B/s, the training-data added-bytes rate of constant `dummy_medium` (0.5 dummies per second), averaged over a trailing 600 s window.
 
 **Reward (CC-PPO).** Privacy term − λ(ω) × normalised overhead, where:
 - the privacy term is the reduction in the proxy's true-class probability;
@@ -207,13 +205,18 @@ It never sees labels, device identities or future packets.
 
   | Policy | Reward | Context |
   |---|---|---|
-  | P2 | old reward | none |
+  | P2 | original M5 reward | none |
   | P3 | CC reward | none |
   | P4 | CC reward | structured |
   | P5 | CC reward | LLM |
   | P5s | CC reward | shuffled LLM |
 
 - **Controls**, all through the same safety layer: marginal(X), which uses X's action frequencies drawn independently; uniform-feasible; a budget-aware heuristic (`dummy_medium` while budget use < 0.9, otherwise `none`); and no shaping.
+- **Definitions:**
+  - **Original M5 reward (P2).** The per-step sum of a privacy term (reduction in the proxy's true-class probability), a budget penalty on increments of budget excess (κ = 10), a waste term (ε = 0.01 per full episode of constant `dummy_medium` bytes), a latency term (λ_L = 0.01 per 10 ms mean added latency) and a latency-violation term (c_v = 1), with no operator preference. The CC reward replaces the overhead terms with the preference-weighted term of §5.
+  - **marginal(X).** X's executed-action frequencies per profile, drawn independently at each step, restricted to the feasible actions and renormalised: it matches X's action mix but has no state dependence.
+  - **Uniform-feasible.** Uniform choice among the actions that the level-1 mask allows at each step.
+  - **Validation segments.** 48 segments of 1,800 s each, drawn from the 14 validation blocks with a fixed seed (20261128) and shared by every policy and control.
 - **Evaluation:** 48 validation segments × 9 profiles, stochastic masked actions.
 - **Statistics:** paired by (segment, profile), with the **seed as the independent unit**; seed-level Student-t CIs (df = 2); Holm correction [18] over 7 secondary tests.
 - **Stage 3:** refitted the proxy once on P4-shaped training traffic.
@@ -300,11 +303,11 @@ Devices are highly identifiable from 30 s windows, especially event windows. The
 
 ### 7.2 Frozen versus adaptive attackers (RQ2)
 
-**Frozen attackers.** Fixed defences cut frozen-attacker accuracy. In the within-session event setting, medium-rate dummy injection (`dummy_medium`, 0.5 per s) lowers frozen RF accuracy from 97.5 % to 63.3 % and frozen CNN accuracy from 95.6 % to 54.2 %, at 38.0 % window byte overhead (M3).
+**Frozen attackers.** Fixed defences cut frozen-attacker accuracy. In the within-session event setting, medium-rate dummy injection (`dummy_medium`, 0.5 per s) lowers frozen RF **accuracy** from 97.5 % to 63.3 % and frozen CNN **accuracy** (mean of 5 seeds) from 95.6 % to 54.2 % (M3; Tables 1–2 report macro-F1), at 38.0 % window byte overhead (M3, one transformation seed). M4 Design T repeats the same transformation with five other transformation seeds and gives 38.7–40.4 % (mean 39.1 %, Table 2); the difference reflects only the random dummy draws.
 
 Frozen results are not a privacy measure:
 - Padding lowered RF accuracy but not CNN accuracy.
-- In one remote background setting, padding *raised* frozen CNN accuracy from 94.3 % to 98.9 %.
+- In one remote background setting (`pad_block_high`), padding *raised* frozen CNN accuracy (mean of 5 seeds) from 94.3 % to 98.9 %.
 
 ![Figure 3](../../02_figures/final/fig3_frozen_vs_adaptive.png)
 
@@ -374,6 +377,7 @@ This pattern matches the website-fingerprinting literature [5, 7].
 - **Criterion 7 failed:** the gain over the marginal control vanishes against a refitted proxy.
 - **No generalisation** to held-out profiles.
 - **Utility-first profiles:** every PPO policy scored below "no shaping", meaning none learned to stay idle.
+- **Heuristic comparison.** On CC return, the budget-aware heuristic significantly outperformed the feature-only PPO (P3 − heuristic = −0.0115, CI [−0.0141, −0.0089], Holm p 0.019). P4 was not significantly different from the heuristic (+0.0004, CI [−0.0094, +0.0102], Holm p 0.863); equivalence was not tested. Structured context therefore brought PPO level with a simple rule on this metric, not beyond it.
 
 Because the preference changes the reward, P4 > P3 shows that the agent **can use** context. It is not evidence of a novel context benefit.
 
@@ -422,9 +426,10 @@ Because the preference changes the reward, P4 > P3 shows that the agent **can us
 
 **Interpretation:**
 1. **The frozen-type RF strongly overstates protection.** Unshaped-RF F1 against P4 is 0.788, against 0.945 for the adaptive RF; for the heuristic, 0.662 against 0.934. This repeats M4.
-2. **The remaining reduction is narrow.** **83 of P4's 91 event-window errors are confusions between wemo-plug and wemo-insight-plug** (per-class F1 0.97 → 0.71–0.74). The other nine devices stay at F1 0.97–1.00, so device type and vendor remain identifiable. The heuristic has the same error pattern.
+2. **The remaining reduction is narrow.** Pooled over the three evaluated profiles and three seeds, **83 of P4's 91 adaptive-RF event-window errors are confusions between wemo-plug and wemo-insight-plug** (generous/privacy-first 31 of 34; tight/privacy-first 32 of 34; moderate/utility-first 20 of 23). In the primary generous/privacy-first profile, the per-class F1 of the two Wemo plugs falls from 0.97 to 0.71–0.74 (seed means), while the other nine devices stay at F1 0.97–1.00, so device type and vendor remain identifiable. The heuristic shows the same pattern (generous/privacy-first: 38 of 41 errors).
 3. **No evidence that PPO or context beats simpler shaping.** P4 − P3, P4 − heuristic and P5 − P4 are all non-significant after Holm. Descriptively, the reduction rises with spending (P3 28 B/s: −0.032; uniform 44: −0.037; P5 47: −0.045; P4 89: −0.050; heuristic 188: −0.061). This relation was not a pre-registered test.
-4. **No effect on background windows.** Under the mixed attacker, the effect is −0.037 and not significant after Holm.
+4. **No detectable effect on background windows.** P4 − no shaping on background windows is −0.0011 (CI [−0.0452, +0.0430], Holm p 1.000).
+5. **Mixed attacker.** On event windows, against the mixed RF, P4 − no shaping is −0.0373 (CI [−0.0545, −0.0201]); it is not significant after Holm (p 0.090).
 
 ### 7.6 Privacy versus overhead
 
@@ -477,7 +482,7 @@ Source: `llm_cc_ppo_v2/20261129_v2_ctx/metrics.json`.
 - The models occupy 638 MB + 87 MB.
 - Generation is offline, so the per-decision cost is zero.
 
-**Answer to RQ5.** With TinyLlama 1.1B in this design, LLM context was **less informative than a 7-d structured vector, less reliable, and costlier**. Data-processing considerations also cap it: grounded LLM context derived from a configuration cannot carry more information than that configuration. These conclusions concern this model and this design. Larger models and constrained decoding were not tested.
+**Answer to RQ5.** With TinyLlama 1.1B in this design, LLM context was **less informative than a 7-d structured vector, less reliable, and costlier**. Because the grounded context is generated from the configuration alone, it cannot carry more information about the operator profile than the configuration itself (data-processing inequality); at best it re-encodes that information, and in practice it lost part of it. These conclusions concern this model and this design. Larger models and constrained decoding were not tested.
 
 ---
 
@@ -493,6 +498,7 @@ Source: `llm_cc_ppo_v2/20261129_v2_ctx/metrics.json`.
 | PPO beats its marginal-matched control (M5) | **Not supported** (NO-GO) |
 | LLM context improves PPO (M6) | **Not supported** |
 | CC-1 zero overspend; CC-2 no latency violations; CC-4 P4 − P3 > 0; CC-6 sign consistency | Supported |
+| CC-5 overhead within budget | **Not discriminating** (guaranteed by the safety layer) |
 | CC-3 P4 > marginal (Holm); CC-7 survives proxy refit; CC LLM rule P5 > P4 | **Not supported** |
 | v2 S1 validator gate | Supported under author labels; **fragile** |
 | v2 S2 representation gate; v2 E7 extraction safety | **Not supported** |

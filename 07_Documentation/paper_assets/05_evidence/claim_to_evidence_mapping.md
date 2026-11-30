@@ -30,7 +30,7 @@ Every quantitative claim in `01_manuscript/cot_obfuscate_paper.md`, mapped to it
 | P4 − P3 = +0.0119, CI [+0.0030, +0.0208], 3 seeds (**CC return, frozen proxy, validation**) | Abstract, §7.4 | CC Stage 2 | `analysis_stage2.json` → `primary` | Table 3, Fig. 4a | ✔ archived |
 | Not robust to proxy refit; 2 of 7 criteria failed | Abstract, §7.4 | CC Stage 3 | `analysis_stage2.json` → `refit_criterion7`; `cc_ppo_report.md` | Table 3 | ✔ archived |
 | Adaptive RF, validation event windows: 0.995 → 0.945 (−0.050, CI [−0.064, −0.035]), 89 B/s (38 %) | Abstract, §7.5 | ARF | `cc_adaptive_rf/20261129_arf_full/analysis.json`, `attack_results.json` | Tables 4 and 6, Fig. 5 | ◐ bounded (adaptive RF only; one profile; simulation) |
-| Almost entirely confusion between two same-vendor plugs | Abstract, §7.5 | ARF | `attack_results.json` (confusion matrices: 83/91 errors) | — | ✔ archived |
+| Almost entirely confusion between two same-vendor plugs | Abstract, §7.5 | ARF | `attack_results.json` (confusion matrices: 83/91 errors, pooled over 3 profiles) | — | ✔ archived |
 | Not significantly larger than heuristic / P3 / P5 | Abstract, §7.5 | ARF | `analysis.json` → `secondary` (Holm) | Table 5 | ✔ archived (✖ superiority) |
 | Grounded, validated context identifies the profile in 38.9 % of held-out cases (gate 90 %) | Abstract, §7.7 | v2 Stage 2 | `llm_cc_ppo_v2/20261129_v2_ctx/metrics.json` → `representation`, `gates` | Fig. 6a | ✔ archived (✖ S2) |
 | Keyword baseline outperforms TinyLlama for free-text extraction | Abstract, §7.7 | v2 E7 | `metrics.json` → `e7` | — | ✔ archived (author benchmark) |
@@ -41,7 +41,7 @@ Every quantitative claim in `01_manuscript/cot_obfuscate_paper.md`, mapped to it
 |---|---|---|---|---|---|
 | Unguarded PPO overspent on 20,148 steps | §1, §7.4 | CC Stage 2 (P1, M6 PPO, unguarded) | `analysis_stage2.json` → `metrics.P1_m6_feature_only_s42_unguarded.overspend_steps` | — | ✔ archived |
 | Validator recall on real errors 0.60 (0.55–0.71 by label definition) | §1, §7.7 | v2 Stage 1; label audit | `metrics.json` → `real_grounded_detection`, `archived_v2_content_audit`; `llm_cc_ppo_v2_label_audit.md` §4 | — | ◐ bounded (author labels) |
-| Literature statements [1]–[18] | §2 | — | `04_references/citation_mapping.md` | — | literature, not our evidence |
+| Literature statements [1]–[23] | §2 | — | `04_references/citation_mapping.md` | — | literature, not our evidence |
 
 ## §4 and §5 Data, threat model, architecture
 
@@ -91,7 +91,8 @@ Every quantitative claim in `01_manuscript/cot_obfuscate_paper.md`, mapped to it
 | Table 4 primary | §7.5 | ARF | `analysis.json` → `primary` | Table 4 | ✔ archived (auto-checked) |
 | Table 5 secondary (Holm) | §7.5 | ARF | `analysis.json` → `secondary` | Table 5 | ✔ archived (auto-checked) |
 | Table 6 macro-F1 and overhead | §7.5 | ARF | `attack_results.json` | Table 6, Fig. 3b | ✔ archived (auto-checked) |
-| 83 / 91 P4 event errors Wemo ↔ Wemo; per-class F1 0.97 → 0.71–0.74; other devices 0.97–1.00 | §7.5 | ARF | `attack_results.json` (confusion matrices, per_class) | — | ✔ archived |
+| 83 / 91 P4 event errors Wemo ↔ Wemo (pooled over 3 profiles; generous 31 / 34, tight 32 / 34, moderate 20 / 23); generous per-class F1 (seed means): wemo-plug 0.973 → 0.713, wemo-insight-plug 0.974 → 0.740; other nine devices 0.973–1.000 | §7.5 | ARF | `attack_results.json` (confusion matrices, per_class) | — | ✔ archived |
+| Background effect −0.0011 (Holm 1.000) and mixed-RF event effect −0.0373 (Holm 0.090) reported separately | §7.5 | ARF | `analysis.json` → secondary | Table 5 | ✔ archived |
 | Spending trend (P3 28 → −0.032 … heuristic 188 → −0.061) | §7.5 | ARF | `attack_results.json` | Fig. 5 | ◐ descriptive, not pre-registered |
 
 ## §7.6–7.7 Trade-offs and LLM
@@ -99,6 +100,8 @@ Every quantitative claim in `01_manuscript/cot_obfuscate_paper.md`, mapped to it
 | Paper claim | Section | Experiment | Result file | Figure / table | Status |
 |---|---|---|---|---|---|
 | M4: adaptive-RF loss 2.5–5.3 points; overhead up to 78 % | §7.6 | M4 Design T | EXP-2026-11-26-ADAPT | — | ✔ log |
+| P3 − heuristic −0.0115 (Holm 0.019); P4 − heuristic +0.0004 (Holm 0.863) | §7.4 | CC Stage 2 | `analysis_stage2.json` → secondary | Table 3 | ✔ archived |
+| dummy_medium window byte overhead: M3 38.0 % (transform seed 20261126); M4 Design T 38.7–40.4 %, mean 39.1 % (seeds 1101–1105); same `window_overhead()` scope | §7.2 | M3, M4 | M3 `within_session__dummy_medium.json` → `window_overhead`; M4 `summary.json` → `overhead_T` | Table 2 | ✔ archived |
 | No Pareto claim | §7.6 | ARF | Table 5 (P4 − heuristic not significant) | Fig. 5 | ✔ (✖ dominance) |
 | 25 / 54 archived outputs erroneous (author labels); examples | §7.7 | v2 | `metrics.json` → `archived_v2_content_audit`; `labels_archived_v2.yaml` | — | ◐ author labels |
 | Validator rejects 37 %; recall 60 %; 0 false rejections; S1 fragile (0.125) | §7.7 | v2 Stage 1; label audit | `metrics.json`; `llm_cc_ppo_v2_label_audit.md` §4 | Fig. 6b | ◐ author labels |

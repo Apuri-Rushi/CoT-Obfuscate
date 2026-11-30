@@ -637,3 +637,70 @@ Baseline `main` @ `f6c51bd`. Documentation, manuscript-text and file-copy change
 - With the owner's approval, the committed bytes of the four affected PNGs were restored from `HEAD`, and `figure_data.json` was restored with the intended Phase 1 key order. All 8 snapshot files were verified against the hashes recorded at the start of Phase 4. `make_paper_figures.py` was not run.
 
 **Privacy:** no dataset, PCAP, processed or shaped window, `.npz`, `.joblib`, model, checkpoint, private mapping, private validation file, experiment output or aggregate analysis file was released or committed.
+
+## 2026-11-30 — Phase 5.2 scientific-consistency corrections (X1–X6, L1–L5) and title, branch `main`
+
+Baseline `ce61cda`. Text corrections only: no experiment was run (Option 3, owner decision: archived results are frozen), and no result, metric, figure, table value or conclusion was changed.
+
+- **Title** (owner-approved): "Budget-Guarded Adaptive Traffic Obfuscation for IoT Privacy: A Reinforcement Learning Approach", in both manuscripts, `abstract.md`, the build copies, `paper_assets/README.md` and `final_report_outline.md`.
+- **X1:** the "83 of 91" Wemo errors are now stated as pooled over the three profiles, with per-profile counts read from the archived confusion matrices (31/34, 32/34, 20/23); the generous/privacy-first per-class F1 is kept separate; heuristic 38/41.
+- **X2:** the background effect (−0.0011, Holm 1.000) and the mixed-RF event effect (−0.0373, Holm 0.090) are now two separate items.
+- **X3:** §7.4 adds the heuristic comparison (P3 − heuristic −0.0115, Holm 0.019; P4 − heuristic +0.0004, Holm 0.863; equivalence not tested).
+- **X4:** M3 38.0 % (transform seed 20261126) is reconciled with M4 Design T 38.7–40.4 %, mean 39.1 % (seeds 1101–1105): same `window_overhead()` scope, different random draws.
+- **X5:** macro-F1 is stated as the primary metric; accuracy is labelled wherever it is used.
+- **X6:** definitions added for the original M5 reward (D44), marginal(X), uniform-feasible and the 48 × 1,800 s validation segments. B_ref is defined as the training added-bytes rate of constant `dummy_medium`.
+- **L1–L5:** CC-5 added to Table 7 as not discriminating; the mapping row updated to [1]–[23]; the stale date line removed; the abstract metric wording fixed; the data-processing-inequality sentence made precise.
+- **Supporting files:** both evidence-inventory copies and 4 mapping changes in `claim_to_evidence_mapping.md` (X1 rows 33 and 94, L2, and 4 new rows for X2–X4).
+- **Not changed:** `cc_adaptive_rf_results.md` (historical milestone report, preserved as evidence).
+
+**Validation:**
+- Split and reassembly are identical, and both manuscripts and both evidence copies are byte-identical.
+- Citations [1]–[23] are consistent, and all 28 image links resolve.
+- Tables 1–7 pass. Only `table7.md` changed (the CC-5 row).
+- Figures, table CSVs, `table_check.json`, statistics and snapshot files are unchanged.
+- Every number new to the manuscript is traced to the archive, a config or a pre-registration.
+
+Nothing was committed or pushed.
+
+## 2026-11-30 — Correction to the Phase 5.2 entry above: evidence files restored externally, then re-applied
+
+The Phase 5.2 entry above is kept as written. It is accurate again only after the following correction.
+
+- **What happened:** after the Phase 5.2 edits, at a modification time of 11:40:16, two files were found restored to their `ce61cda` (HEAD) content. The cause was not established, and it was not a command run in this work session. The files were `07_Documentation/paper/evidence_inventory_and_claim_audit.md` (X1 line lost) and `paper_assets/05_evidence/claim_to_evidence_mapping.md` (X1–X4 and L2 mapping updates lost). The `paper_assets` evidence copy kept its X1 line, so the two synchronized copies differed.
+- **Re-applied (owner-approved, Option 1):**
+  - Mapping: the exact Phase 5.2 edits (saved edit file `p52_map.json`): X1 rows 33 and 94; a new X2 row (background −0.0011, Holm 1.000; mixed-RF event −0.0373, Holm 0.090); L2 [1]–[23]; new X3 (P3 − heuristic / P4 − heuristic) and X4 (38.0 % against 38.7–40.4 %) rows. Row 94 additionally gives device-level F1.
+  - Evidence inventory (`paper/` copy, then copied to `paper_assets/`): the X1 line now states that 83/91 is pooled over the three profiles, gives the per-profile counts 31/34, 32/34 and 20/23, and the generous/privacy-first per-class F1 (seed means): wemo-plug 0.713 and wemo-insight-plug 0.740, against 0.973 and 0.974 without shaping; the other nine devices 0.973–1.000. This is fuller wording than the first X1 line, which it replaces in both copies.
+- **Verified against the archive before writing** (`cc_adaptive_rf/20261129_arf_full/attack_results.json`, read only): all counts and F1 values above, and the heuristic's 38/41.
+- **Validation:** both evidence copies are byte-identical again, and both evidence copies and the mapping agree on X1–X4 and L2. No result, figure, table value or other asset was changed. Nothing was committed or pushed.
+- **Open issue (found during this validation; not fixed, pending owner decision):** the same 11:40:16 event also rewrote the authoritative manuscript `07_Documentation/paper/cot_obfuscate_paper.md`. It is byte-identical to the pre-Phase-5.2 snapshot: new title, but none of the X1–X6 or L1–L5 corrections. The `paper_assets` manuscript copy and its section files still hold the validated corrected text (sha256 `ab15c9fe…`). The two manuscript copies therefore differ in 28 lines, and the `paper/` manuscript does not yet agree with the evidence files and mapping. The title-update report of the same day wrongly stated that the two manuscript copies were identical; the check it relied on compares the section files only with the `paper_assets` copy.
+
+## 2026-11-30 — Authoritative manuscript restored (resolves the open issue above)
+
+- **Restoration (owner-approved):** `07_Documentation/paper_assets/01_manuscript/cot_obfuscate_paper.md` (validated Phase 5.2 version, sha256 `ab15c9fe…`) was copied exactly over `07_Documentation/paper/cot_obfuscate_paper.md`, with no manual edits. A safety copy of the overwritten pre-Phase-5.2 text was kept in the session scratchpad. **The two manuscript copies are now byte-identical**, and the open issue in the entry above is resolved.
+- **Validation (each check run separately):**
+  - manuscripts byte-identical: pass;
+  - split and reassembly (9 sections identical, sha256 `ab15c9fe…`): pass;
+  - build copies regenerated, assembled copy == authoritative manuscript: pass;
+  - figures in order 1, 2, 3, 4a, 4b, 5, 6; 28 must-resolve image links, 0 missing: pass;
+  - Tables 1–7 OK; table captions 1–7 present; figures, table CSVs, `table_check.json`, statistics and snapshot unchanged (only `table7.md` differs from HEAD, by the approved CC-5 row): pass;
+  - title exact in all 5 manuscript and build files: pass;
+  - X1–X6 and L1–L5 consistent across the manuscript, both evidence copies (byte-identical) and the claim-to-evidence mapping: pass (14 checks);
+  - citations [1]–[23] consistent across the text, the manuscript reference list and `references.md`: pass;
+  - **`04_references/citation_mapping.md` line numbers: FAIL.** All 33 rows point to stale manuscript line numbers: 30 rows are off by −2 (L3 removed the date line and a blank line) and 3 rows by +3 or −1 (lines inserted by X3 and X6). The citation numbers and claims in the mapping are correct; only the line pointers are stale. This was introduced by the Phase 5.2 edits, not by the restoration, and was not caught then because this check was not run in Phase 5.2. **Not fixed; pending owner decision.**
+- No experiment result, dataset, model, figure or numerical value was changed. Nothing was committed or pushed.
+
+## 2026-11-30 — Citation-mapping line pointers fixed; Phase 5 paper assets finalized
+
+- **Fix (owner-authorized):** in `paper_assets/04_references/citation_mapping.md`, the 33 stale manuscript line pointers (left over from the Phase 5.2 L3, X3 and X6 edits) were renumbered with an explicit per-row map, not a blanket offset. Each row was verified individually: the target line contains every cited number and the row's claim keywords. Where a citation appears on several lines ([1], [5, 7], [9], [11, 12], [18], [20, 21]), the row's claim decided the line. Only the line-number cells changed; the rest of every row is byte-identical.
+- **Final audit (all pass):**
+  - manuscripts byte-identical; the 9 section files match;
+  - split, reassembly and build generation;
+  - Tables 1–7 OK (`make_paper_tables.py`);
+  - figures, table CSVs, `table_check.json`, statistics and snapshot unchanged;
+  - the CC-5 row in Table 7 preserved;
+  - the title exact in every manuscript, build and documentation file, and the old title nowhere;
+  - citation-mapping pointers 33/33;
+  - citations [1]–[23] consistent, and the reference copies identical;
+  - X1–X6 and L1–L5 consistent across the manuscript, the synchronized evidence copies and the mapping (15/15);
+  - figure captions 1, 2, 3, 4a, 4b, 5, 6; table captions 1–7; 28 image links, 0 missing.
+- The open issue in the citation-mapping entry above is resolved. No experiment, result, dataset, model, figure or numerical value was changed.

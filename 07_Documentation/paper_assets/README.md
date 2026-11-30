@@ -1,6 +1,6 @@
 # CoT-Obfuscate: paper assets
 
-This is the self-contained workspace for preparing, reviewing and submitting the paper *"CoT-Obfuscate: An Empirical Study of Context-Aware Reinforcement Learning for Budget-Constrained IoT Traffic Fingerprint Obfuscation"*.
+This is the self-contained workspace for preparing, reviewing and submitting the paper *"Budget-Guarded Adaptive Traffic Obfuscation for IoT Privacy: A Reinforcement Learning Approach"* (CoT-Obfuscate project).
 
 - **Created:** 2026-11-29, from the authoritative sources listed below.
 - **Scope:** documentation, scripts, tables and figures only. No experiment was run, and no result, config, dataset or checkpoint was copied or changed.
